@@ -428,14 +428,16 @@ export const STATIC_ROUTE_SEO = {
     ],
   } satisfies SeoMetadata,
   improve: (origin = getSiteOrigin()): SeoMetadata => ({
-    title: `AI Prompt Optimizer & Improver — Prompt Autopsy | ${SITE_NAME}`,
+    title: `Free AI Prompt Optimizer & Debugger (Prompt Autopsy) | ${SITE_NAME}`,
     description:
-      "Improve, rewrite, and debug AI prompts with Prompt Autopsy. Diagnose hallucinations across 8 failure categories and generate a copy-ready optimized prompt.",
+      "Optimize rough prompts or paste a failed AI output to diagnose hallucinations across 8 categories and get a copy-ready prompt for ChatGPT, Claude, or Gemini.",
     canonicalPath: "/improve",
     ogType: "website",
     keywords: [
-      "AI prompt improver",
+      "AI prompt optimizer",
       "prompt optimizer",
+      "prompt improver",
+      "AI prompt improver",
       "prompt enhancer",
       "prompt rewriter",
       "prompt debugger",
@@ -449,13 +451,13 @@ export const STATIC_ROUTE_SEO = {
       buildWebSiteSchema(origin),
       buildSoftwareApplicationSchema(origin, {
         path: "/improve",
-        name: "Open Prompt OS — Improve & Prompt Autopsy",
+        name: "Open Prompt OS — AI Prompt Optimizer & Prompt Autopsy",
         description:
-          "Diagnostic prompt optimizer that detects missing context, conflicting constraints, weak output format, and hallucinations.",
+          "Diagnostic AI prompt optimizer that detects missing context, conflicting constraints, weak output format, and hallucinations across 8 categories.",
       }),
       buildHowToSchema({
         origin,
-        name: "How to diagnose a failed AI prompt with Prompt Autopsy",
+        name: "How to optimize and diagnose a failed AI prompt with Prompt Autopsy",
         description:
           "Compare your original prompt against a failed AI output to surface root causes and produce a corrected specification.",
         path: "/improve",
@@ -474,6 +476,71 @@ export const STATIC_ROUTE_SEO = {
           },
         ],
       }),
+    ],
+  }),
+  videoToPrompt: (origin = getSiteOrigin()): SeoMetadata => ({
+    title: `Free Video to Prompt Generator for Veo, Sora & Runway | ${SITE_NAME}`,
+    description:
+      "Upload an MP4, WebM, MOV clip or YouTube link (up to 30s) to extract camera motion, lighting, and a copy-ready prompt for Veo, Sora, or Runway.",
+    canonicalPath: "/video-to-prompt",
+    ogType: "website",
+    keywords: [
+      "video to prompt",
+      "video to prompt generator",
+      "YouTube to prompt",
+      "extract prompt from video",
+      "Veo prompt generator",
+      "Sora prompt generator",
+      "Runway video prompt",
+      "reverse engineer video prompt",
+    ],
+    jsonLd: [
+      buildOrganizationSchema(origin),
+      buildWebSiteSchema(origin),
+      buildSoftwareApplicationSchema(origin, {
+        path: "/video-to-prompt",
+        name: "Open Prompt OS — Video to Prompt Generator",
+        description:
+          "Free video-to-prompt reverse engineer that turns MP4, WebM, MOV clips or public YouTube links (up to 30 seconds) into copy-ready prompts for Veo, Sora, and Runway.",
+      }),
+      buildHowToSchema({
+        origin,
+        name: "How to turn a reference video clip into an AI video prompt",
+        description:
+          "Upload a short clip or paste a public YouTube link, select up to a 30-second window, and extract camera choreography, lighting, audio cues, and a copy-ready prompt.",
+        path: "/video-to-prompt",
+        steps: [
+          {
+            name: "Upload a video file or paste a public YouTube URL",
+            text: "Add an MP4, WebM, or MOV file or a public YouTube link, then trim the clip window up to 30 seconds.",
+          },
+          {
+            name: "Run Video Reverse Engineering",
+            text: "Analyze camera movement, lens optics, scene transitions, lighting, and audio DNA in seconds.",
+          },
+          {
+            name: "Copy your Veo, Sora, or Runway prompt",
+            text: "Paste the copy-ready prompt directly into your video model or open it in the Prompt Compiler.",
+          },
+        ],
+      }),
+      buildFaqPageSchema([
+        {
+          question: "What video formats and clip lengths are supported?",
+          answer:
+            "Upload MP4, WebM, or MOV clips or paste a public YouTube link. You can select any clip window up to 30 seconds so analysis stays fast and focused on the exact shot you want to recreate.",
+        },
+        {
+          question: "Which AI video generators work with the extracted prompt?",
+          answer:
+            "Extracted prompts include explicit camera movement, framing, lighting, pacing, and negative guardrails formatted to paste directly into Google Veo, OpenAI Sora, Runway, Kling, and similar video models.",
+        },
+        {
+          question: "Do you train AI models on uploaded videos or prompts?",
+          answer:
+            "No. Open Prompt OS enforces a zero-training privacy policy: uploaded clips, YouTube links, and extracted prompts are never used to train or fine-tune any AI model.",
+        },
+      ]),
     ],
   }),
   reverseEngineer: (origin = getSiteOrigin()): SeoMetadata => ({

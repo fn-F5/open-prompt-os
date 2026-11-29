@@ -220,6 +220,14 @@ export function HybridLayout() {
               </li>
               <li>
                 <Link
+                  to="/video-to-prompt"
+                  className="hover:text-[var(--text-primary)] focus-ring rounded"
+                >
+                  Video to Prompt
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/templates"
                   className="hover:text-[var(--text-primary)] focus-ring rounded"
                 >

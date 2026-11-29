@@ -14,6 +14,7 @@ function escapeXml(value: string): string {
 
 const STATIC_PUBLIC_PATHS = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
+  { path: "/video-to-prompt", changefreq: "weekly", priority: "0.9" },
   { path: "/compile", changefreq: "weekly", priority: "0.9" },
   { path: "/improve", changefreq: "weekly", priority: "0.9" },
   { path: "/templates", changefreq: "daily", priority: "0.9" },
