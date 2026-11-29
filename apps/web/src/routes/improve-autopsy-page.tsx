@@ -259,9 +259,12 @@ export function ImproveAutopsyPage() {
       <SeoHead meta={seoMeta} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Improve & Prompt Autopsy</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            AI Prompt Optimizer &amp; Prompt Autopsy
+          </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Optimize prompt structure or paste a failed model output to diagnose why it drifted.
+            Paste a rough prompt to sharpen its structure, or add a failed AI reply to run Prompt
+            Autopsy across 8 defect categories and get a copy-ready fix.
           </p>
         </div>
 

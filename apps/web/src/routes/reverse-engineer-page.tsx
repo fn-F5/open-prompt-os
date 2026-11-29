@@ -3,7 +3,7 @@ import { Badge, Button, Tabs, Textarea, toast } from "@open-prompt-os/ui-web";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Check, Copy, ImagePlus, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import * as React from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { SanitizedPromptRenderer } from "../components/output/output-card.js";
 import { VideoReverseEngineerPanel } from "../components/reverse-engineer/video-reverse-engineer-panel.js";
 import { SeoHead } from "../components/seo/seo-head.js";
@@ -69,7 +69,14 @@ async function createThumbnailDataUrl(dataUrl: string): Promise<string | undefin
   });
 }
 
-export function ReverseEngineerPage() {
+export function ReverseEngineerPage({
+  initialModality = "image",
+  syncUrlWithModality = false,
+}: {
+  readonly initialModality?: "image" | "video";
+  readonly syncUrlWithModality?: boolean;
+} = {}) {
+  const isDedicatedVideoRoute = initialModality === "video";
   const location = useLocation();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -99,7 +106,22 @@ export function ReverseEngineerPage() {
     );
   }, []);
 
-  const [sourceModality, setSourceModality] = React.useState<"image" | "video">("image");
+  const [sourceModality, setSourceModality] = React.useState<"image" | "video">(initialModality);
+
+  React.useEffect(() => {
+    setSourceModality(initialModality);
+  }, [initialModality]);
+
+  const handleModalityChange = (next: "image" | "video") => {
+    setSourceModality(next);
+    if (!syncUrlWithModality) {
+      return;
+    }
+    const targetPath = next === "video" ? "/video-to-prompt" : "/";
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    }
+  };
   const [targetMode, setTargetMode] = React.useState<"image" | "video">("image");
   const [focusNotes, setFocusNotes] = React.useState("");
   const [selectedFile, setSelectedFile] = React.useState<{
@@ -199,13 +221,19 @@ export function ReverseEngineerPage() {
       ]
     : [];
 
-  const seoMeta = React.useMemo(() => STATIC_ROUTE_SEO.home(HOME_AEO_FAQS), []);
+  const seoMeta = React.useMemo(
+    () =>
+      isDedicatedVideoRoute
+        ? STATIC_ROUTE_SEO.videoToPrompt()
+        : STATIC_ROUTE_SEO.home(HOME_AEO_FAQS),
+    [isDedicatedVideoRoute],
+  );
 
   return (
     <div className="space-y-6">
       <SeoHead meta={seoMeta} />
       {/* Dedicated Hero Section for Anonymous Visitors */}
-      {!isAuthenticated ? (
+      {!isAuthenticated && !isDedicatedVideoRoute ? (
         <div className="text-center max-w-4xl mx-auto pt-0 pb-2.5 sm:pt-0.5 sm:pb-5 [@media(max-height:640px)]:pb-2 [@media(max-height:600px)]:pb-1 space-y-1.5 sm:space-y-2.5">
           <div className="hidden sm:inline-flex [@media(max-height:640px)]:hidden flex-wrap items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-[var(--accent-subtle-bg)] border border-[var(--separator-strong)] font-mono text-xs uppercase tracking-[0.08em] font-normal text-[var(--text-primary)] max-w-full">
             <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-text)] shrink-0" />
@@ -231,14 +259,16 @@ export function ReverseEngineerPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          {isAuthenticated ? (
+          {isDedicatedVideoRoute ? (
+            <h1 className="text-2xl font-semibold tracking-tight">Video to Prompt Generator</h1>
+          ) : isAuthenticated ? (
             <h1 className="text-2xl font-semibold tracking-tight">Reverse Engineer</h1>
           ) : (
             <h2 className="text-2xl font-semibold tracking-tight">Reverse Engineer</h2>
           )}
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
             {sourceModality === "video"
-              ? "Upload a video clip or paste a YouTube link to extract motion, audio, and shot prompts."
+              ? "Upload an MP4, WebM, or MOV clip or paste a public YouTube link (up to 30s) to extract camera motion, lighting, and a copy-ready prompt for Veo, Sora, or Runway."
               : "Upload any reference image to extract lighting, lens, style, and a reusable prompt."}
           </p>
         </div>
@@ -246,7 +276,7 @@ export function ReverseEngineerPage() {
         <Tabs
           ariaLabel="Source media type"
           value={sourceModality}
-          onValueChange={setSourceModality}
+          onValueChange={handleModalityChange}
           options={[
             { value: "image", label: "Image" },
             { value: "video", label: "Video" },
@@ -471,6 +501,54 @@ export function ReverseEngineerPage() {
           </section>
         </div>
       )}
+
+      {isDedicatedVideoRoute ? (
+        <section
+          aria-label="Video to prompt guide"
+          className="rounded-xl p-6 flat-surface space-y-5 text-sm text-[var(--text-secondary)]"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Supported Inputs &amp; 30-Second Clip Window
+              </h2>
+              <p>
+                Upload MP4, WebM, or MOV video files or paste any public YouTube URL. Trim any start
+                and end window up to 30 seconds to focus on the exact camera movement and lighting
+                you want to recreate.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">
+                Built for Video-to-Prompt, Not Text-to-Video
+              </h2>
+              <p>
+                Unlike text-to-video generators or single-frame image extractors, Video Reverse
+                Engineer inspects temporal motion, lens optics, scene transitions, and audio DNA
+                across frames so you can paste directly into Veo, Sora, or Runway.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-[var(--separator-subtle)] text-xs">
+            <Link
+              to="/docs/reverse-engineering-prompts"
+              className="text-[var(--accent-text)] hover:underline font-medium"
+            >
+              Read the Reverse Engineering Guide
+            </Link>
+            <Link to="/compile" className="text-[var(--accent-text)] hover:underline font-medium">
+              Open Prompt Compiler
+            </Link>
+            <Link
+              to="/templates?mode=video"
+              className="text-[var(--accent-text)] hover:underline font-medium"
+            >
+              Browse Video Prompt Templates
+            </Link>
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

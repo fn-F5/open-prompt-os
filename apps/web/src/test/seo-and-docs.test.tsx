@@ -556,7 +556,7 @@ describe("Navigation Placement, Docs Hub, SEO Metadata & AEO Assets", () => {
       const shellHtml = `<!doctype html><html><head><title>Default</title><meta name="description" content="Default" /><meta name="robots" content="index" /><link rel="canonical" href="https://openpromptos.com/" /><meta property="og:type" content="website" /><meta property="og:title" content="Default" /><meta property="og:description" content="Default" /><meta property="og:url" content="https://openpromptos.com/" /><meta property="og:image" content="https://openpromptos.com/og-default.svg" /><meta name="twitter:title" content="Default" /><meta name="twitter:description" content="Default" /><meta name="twitter:image" content="https://openpromptos.com/og-default.svg" /></head><body><div id="root"></div></body></html>`;
 
       const routes = buildPrerenderRoutes("https://openpromptos.com");
-      expect(routes.length).toBe(6 + DOCS_CATALOG.length + DEFAULT_CURATED_TEMPLATES.length);
+      expect(routes.length).toBe(7 + DOCS_CATALOG.length + DEFAULT_CURATED_TEMPLATES.length);
 
       const docsRoute = routes.find((r) => r.path === "/docs/prompt-autopsy-and-debugging");
       if (!docsRoute)

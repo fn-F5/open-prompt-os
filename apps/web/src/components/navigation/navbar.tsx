@@ -138,7 +138,7 @@ export function MarketingNavbar() {
             {navLinks.map((item) => {
               const isActive =
                 item.to === "/"
-                  ? location.pathname === "/"
+                  ? location.pathname === "/" || location.pathname === "/video-to-prompt"
                   : location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
               return (
                 <Link
@@ -386,8 +386,9 @@ export function AppNavbar() {
           >
             {navLinks.map((item) => {
               const isActive =
-                location.pathname === item.to ||
-                (item.to !== "/" && location.pathname.startsWith(item.to));
+                item.to === "/"
+                  ? location.pathname === "/" || location.pathname === "/video-to-prompt"
+                  : location.pathname === item.to || location.pathname.startsWith(item.to);
               return (
                 <Link
                   key={item.to}
