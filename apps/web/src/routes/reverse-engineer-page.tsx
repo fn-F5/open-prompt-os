@@ -655,46 +655,50 @@ export function ReverseEngineerPage({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5">
       <SeoHead meta={seoMeta} />
       {!isAuthenticated && !dedicatedVideoRoute ? (
-        <div className="text-center max-w-4xl mx-auto pt-0 pb-2.5 sm:pt-0.5 sm:pb-5 [@media(max-height:640px)]:pb-2 [@media(max-height:600px)]:pb-1 space-y-1.5 sm:space-y-2.5">
-          <div className="hidden sm:inline-flex [@media(max-height:640px)]:hidden flex-wrap items-center justify-center gap-2 px-3.5 py-1 rounded-full bg-[var(--accent-subtle-bg)] border border-[var(--separator-strong)] font-mono text-xs uppercase tracking-[0.08em] font-normal text-[var(--text-primary)] max-w-full">
-            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-text)] shrink-0" />
+        <div className="text-center max-w-4xl mx-auto pt-0 pb-1 space-y-1">
+          <div className="hidden sm:inline-flex [@media(max-height:760px)]:hidden flex-wrap items-center justify-center gap-2 px-3 py-0.5 rounded-full bg-[var(--accent-subtle-bg)] border border-[var(--separator-strong)] font-mono text-[11px] uppercase tracking-[0.08em] font-normal text-[var(--text-primary)] max-w-full">
+            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />
             <span>The Operating System for Prompts</span>
           </div>
 
-          <h1 className="text-[19px] sm:text-3xl lg:text-[40px] font-medium tracking-[-0.03em] leading-[1.08] text-balance text-[var(--text-primary)]">
+          <h1 className="text-[19px] sm:text-2xl lg:text-[34px] font-medium tracking-[-0.03em] leading-[1.08] text-balance text-[var(--text-primary)]">
             Prompts are trade secrets{" "}
             <span className="text-gradient-brand whitespace-nowrap">creators rarely share</span>
           </h1>
 
-          <p className="text-xs sm:text-base [@media(max-height:600px)]:hidden text-[var(--text-secondary)] max-w-3xl mx-auto leading-relaxed">
-            Drop any video clip, YouTube link, or reference image below to extract camera motion,
-            lighting, and a copy-ready prompt for Veo, Sora, Runway, Imagen, or FLUX.
+          <p className="text-xs sm:text-sm [@media(max-height:640px)]:hidden text-[var(--text-secondary)] max-w-2xl mx-auto leading-snug">
+            Drop any video clip, YouTube link, or reference image to extract camera motion,
+            lighting, and a copy-ready prompt.
           </p>
 
-          <div className="hidden sm:inline-flex [@media(max-height:640px)]:hidden items-center gap-2 text-xs sm:text-sm text-[var(--success-text)] font-medium">
-            <ShieldCheck className="w-4 h-4" />
+          <div className="hidden sm:inline-flex [@media(max-height:720px)]:hidden items-center gap-1.5 text-xs text-[var(--success-text)] font-medium">
+            <ShieldCheck className="w-3.5 h-3.5" />
             <span>Privacy by default: We never train on your prompts or uploads.</span>
           </div>
         </div>
       ) : null}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           {dedicatedVideoRoute ? (
-            <h1 className="text-2xl font-semibold tracking-tight">Video to Prompt Generator</h1>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
+              Video to Prompt Generator
+            </h1>
           ) : isAuthenticated ? (
-            <h1 className="text-2xl font-semibold tracking-tight">Reverse Engineer</h1>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Reverse Engineer</h1>
           ) : (
-            <h2 className="text-2xl font-semibold tracking-tight">Reverse Engineer</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Reverse Engineer</h2>
           )}
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            {activeMediaKind === "image"
-              ? "Image detected — extracts 6-axis lighting, lens optics, style, and a copy-ready prompt."
-              : "Drop a video clip, reference image, or paste a public YouTube link — auto-detected."}
-          </p>
+          {isAuthenticated || dedicatedVideoRoute ? (
+            <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+              {activeMediaKind === "image"
+                ? "Image detected — extracts 6-axis lighting, lens optics, style, and a copy-ready prompt."
+                : "Drop a video clip, reference image, or paste a public YouTube link — auto-detected."}
+            </p>
+          ) : null}
         </div>
 
         <Badge variant="framework" className="self-start sm:self-center">
@@ -704,12 +708,12 @@ export function ReverseEngineerPage({
         </Badge>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
         {/* Left Pane: Unified Smart Dropzone + Inline YouTube URL + Contextual Controls */}
         <section
           aria-label="Reference media input"
           data-animate={animateCard("reverseEngineerInput")}
-          className="rounded-xl p-5 flat-surface space-y-4"
+          className="rounded-xl p-4 flat-surface space-y-3"
         >
           <div
             onDragOver={(e) => {
@@ -738,7 +742,7 @@ export function ReverseEngineerPage({
               setIsDragging(false);
               handleMediaFile(e.dataTransfer.files?.[0]);
             }}
-            className={`rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
+            className={`rounded-xl border-2 border-dashed p-4 text-center transition-colors ${
               isDragging
                 ? "border-[var(--accent-primary)] bg-[var(--accent-subtle-bg)]"
                 : "border-[var(--separator-strong)] bg-[var(--surface-2)]"
@@ -809,15 +813,15 @@ export function ReverseEngineerPage({
                 </div>
               </div>
             ) : (
-              <div className="space-y-3 py-3">
-                <Upload className="w-8 h-8 mx-auto text-[var(--accent-text)] opacity-80" />
-                <div className="space-y-1">
+              <div className="space-y-2 py-1">
+                <Upload className="w-6 h-6 mx-auto text-[var(--accent-text)] opacity-80" />
+                <div className="space-y-0.5">
                   <p className="text-sm font-medium text-[var(--text-primary)]">
                     Drop a video clip or reference image here
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    Video: MP4, WebM, MOV (up to {limits.maxDurationSec}s · {maxMb} MB) · Image:
-                    PNG, JPEG, WebP (up to 4 MB)
+                    MP4, WebM, MOV (up to {limits.maxDurationSec}s · {maxMb} MB) or PNG, JPEG, WebP
+                    (up to 4 MB)
                   </p>
                 </div>
                 <Button
@@ -835,7 +839,7 @@ export function ReverseEngineerPage({
 
           {/* Inline YouTube URL Bar (no separate tab needed) */}
           {!selectedImage ? (
-            <div className="space-y-1.5 rounded-xl p-3.5 bg-[var(--surface-2)] border border-[var(--separator-subtle)]">
+            <div className="space-y-1 rounded-xl p-2.5 bg-[var(--surface-2)] border border-[var(--separator-subtle)]">
               <label
                 htmlFor="video-re-youtube-url"
                 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5"
@@ -857,7 +861,7 @@ export function ReverseEngineerPage({
                   }
                 }}
                 placeholder="Or paste https://www.youtube.com/watch?v=... or /shorts/..."
-                className="w-full rounded-lg px-3 py-2 text-sm bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--separator-subtle)] focus-ring"
+                className="w-full rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--separator-subtle)] focus-ring"
               />
             </div>
           ) : null}
@@ -953,9 +957,6 @@ export function ReverseEngineerPage({
                   }}
                   className="w-full rounded-lg px-2.5 py-1.5 text-xs bg-[var(--surface-2)] text-[var(--text-primary)] border border-[var(--separator-subtle)] focus-ring"
                 />
-                <p className="text-[11px] text-[var(--text-secondary)]">
-                  Max {maxAllowedEnd}s (up to {limits.maxDurationSec}s clip)
-                </p>
               </div>
               <div className="space-y-1">
                 <label
@@ -980,23 +981,24 @@ export function ReverseEngineerPage({
             </div>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <label
               htmlFor="reverse-engineer-notes"
-              className="text-xs font-semibold uppercase tracking-wider"
+              className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
             >
               Focus Notes (Optional)
             </label>
             <Textarea
               id="reverse-engineer-notes"
+              rows={1}
               value={focusNotes}
               onChange={(e) => setFocusNotes(e.target.value)}
               placeholder={
                 activeMediaKind === "image"
-                  ? "e.g. Emphasize studio rim lighting, 85mm shallow depth of field, and matte ceramic texture..."
-                  : "e.g. Match the whip-pan transition and rim lighting, swap product to a matte black espresso machine..."
+                  ? "e.g. Emphasize studio rim lighting, 85mm depth of field..."
+                  : "e.g. Match whip-pan & rim lighting, swap product to matte black espresso machine..."
               }
-              className="min-h-[72px] bg-[var(--surface-2)]"
+              className="min-h-[40px] py-1.5 text-xs bg-[var(--surface-2)]"
             />
           </div>
 
