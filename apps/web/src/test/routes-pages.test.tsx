@@ -550,10 +550,7 @@ describe("Web Route Pages & AuthGate", () => {
 
       renderRoute(<ReverseEngineerPage />, ["/"], "/");
 
-      fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Image/i }));
-      expect(screen.getByRole("alert")).toHaveTextContent(/Upload a reference image/i);
-
-      const fileInput = screen.getByLabelText("Upload reference image") as HTMLInputElement;
+      const fileInput = screen.getByLabelText("Upload reference media") as HTMLInputElement;
       const validFile = new File([new Uint8Array(64).fill(1)], "sample.png", {
         type: "image/png",
       });
@@ -594,14 +591,11 @@ describe("Web Route Pages & AuthGate", () => {
 
       renderRoute(<ReverseEngineerPage />, ["/"], "/");
 
-      fireEvent.click(screen.getByRole("tab", { name: "Video" }));
-
       expect(screen.getByRole("button", { name: /Reverse Engineer Video/i })).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Video/i }));
       expect(screen.getByRole("alert")).toHaveTextContent(/Upload an MP4, WebM, or MOV clip/i);
 
-      fireEvent.click(screen.getByRole("tab", { name: /YouTube Link/i }));
       const urlInput = screen.getByLabelText("Public YouTube / Shorts URL");
       fireEvent.change(urlInput, {
         target: { value: "https://www.tiktok.com/@creator/video/123456" },

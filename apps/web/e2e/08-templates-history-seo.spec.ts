@@ -25,8 +25,6 @@ test.describe("08 - Templates, History & SEO Endpoints @full", () => {
     await page.goto("/");
     await signInViaAuthDialog(page, request, email);
     await page.goto("/");
-    await page.getByRole("tab", { name: "Video", exact: true }).click();
-    await page.getByRole("tab", { name: "YouTube Link" }).click();
     await page
       .getByLabel("Public YouTube / Shorts URL")
       .fill("https://www.youtube.com/watch?v=jNQXAC9IVRw");

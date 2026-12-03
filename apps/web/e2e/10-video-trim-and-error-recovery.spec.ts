@@ -17,8 +17,6 @@ test.describe("10 - Video 30s Trim Enforcement & Graceful Error Recovery @full",
   }) => {
     await page.goto("/");
     await signInViaAuthDialog(page, request, email);
-    await page.getByRole("tab", { name: "Video", exact: true }).click();
-    await page.getByRole("tab", { name: "YouTube Link" }).click();
 
     const urlInput = page.getByLabel("Public YouTube / Shorts URL");
     const startInput = page.getByLabel("Start (sec)");

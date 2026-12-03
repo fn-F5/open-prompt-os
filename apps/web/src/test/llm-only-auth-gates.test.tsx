@@ -61,10 +61,10 @@ describe("LLM-only auth gates", () => {
   it("allows image selection and drop without auth, but gates Reverse Engineer Image", async () => {
     renderRoute(<ReverseEngineerPage />, ["/"], "/");
 
-    const fileInput = screen.getByLabelText<HTMLInputElement>("Upload reference image");
+    const fileInput = screen.getByLabelText<HTMLInputElement>("Upload reference media");
     const inputClickSpy = vi.spyOn(fileInput, "click").mockImplementation(() => {});
 
-    fireEvent.click(screen.getByRole("button", { name: "Choose Image" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose Video or Image" }));
     expect(inputClickSpy).toHaveBeenCalledTimes(1);
     expect(getAuthDialogState().isOpen).toBe(false);
 
@@ -78,7 +78,7 @@ describe("LLM-only auth gates", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.queryByAltText("sample.png")).not.toBeInTheDocument();
 
-    const dropSection = screen.getByLabelText("Reference image upload");
+    const dropSection = screen.getByLabelText("Reference media input");
     const dropZone = dropSection.querySelector("div.border-dashed");
     expect(dropZone).not.toBeNull();
     if (dropZone) {
@@ -113,12 +113,10 @@ describe("LLM-only auth gates", () => {
 
     renderRoute(<ReverseEngineerPage />, ["/"], "/");
 
-    fireEvent.click(screen.getByRole("tab", { name: "Video" }));
-
-    const fileInput = screen.getByLabelText<HTMLInputElement>("Upload reference video");
+    const fileInput = screen.getByLabelText<HTMLInputElement>("Upload reference media");
     const inputClickSpy = vi.spyOn(fileInput, "click").mockImplementation(() => {});
 
-    fireEvent.click(screen.getByRole("button", { name: "Choose Video" }));
+    fireEvent.click(screen.getByRole("button", { name: "Choose Video or Image" }));
     expect(inputClickSpy).toHaveBeenCalledTimes(1);
     expect(getAuthDialogState().isOpen).toBe(false);
 
@@ -133,7 +131,7 @@ describe("LLM-only auth gates", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.queryByText("clip.mp4")).not.toBeInTheDocument();
 
-    const dropSection = screen.getByLabelText("Reference video input");
+    const dropSection = screen.getByLabelText("Reference media input");
     const dropZone = dropSection.querySelector("div.border-dashed");
     expect(dropZone).not.toBeNull();
     if (dropZone) {

@@ -17,6 +17,7 @@ import {
   Copy,
   Film,
   Link2,
+  Sparkles,
   Square,
   Trash2,
   Upload,
@@ -29,6 +30,11 @@ import { copyTextToClipboard } from "../../lib/dispatch.js";
 import { OrpcClientError, orpcClient } from "../../lib/orpc.js";
 import { queryKeys } from "../../lib/query-client.js";
 import { trackEvent } from "../../lib/telemetry.js";
+import {
+  VIDEO_EXPORT_DIALECT_OPTIONS,
+  type VideoExportDialect,
+  formatVideoPromptForDialect,
+} from "../../lib/video-prompt-export.js";
 import { extractShotThumbnails, parseTimecodeToSeconds } from "../../lib/video-thumbnails.js";
 import { openAuthDialog } from "../../state/auth-dialog-store.js";
 import { composerActions } from "../../state/composer-store.js";
@@ -52,6 +58,21 @@ const GENERATOR_OPTIONS: ReadonlyArray<{
   { id: "runway", label: "Runway Gen (Camera Controls)" },
   { id: "kling_wan", label: "Kling / Alibaba Wan" },
   { id: "general", label: "General Cinema Spec" },
+];
+
+const REMIX_PRESETS: ReadonlyArray<{ readonly label: string; readonly instruction: string }> = [
+  {
+    label: "Matte black product",
+    instruction: "a matte black minimalist espresso machine on dark honed stone",
+  },
+  {
+    label: "Cyberpunk rain neon",
+    instruction: "a rain-soaked Tokyo alley at midnight with cyan and magenta neon reflections",
+  },
+  {
+    label: "Golden-hour editorial",
+    instruction: "a warm golden-hour Mediterranean terrace with linen textures and soft rim light",
+  },
 ];
 
 export function VideoReverseEngineerPanel() {
@@ -106,6 +127,8 @@ export function VideoReverseEngineerPanel() {
   const [expandedShots, setExpandedShots] = React.useState<Record<number, boolean>>({ 1: true });
   const [copiedKey, setCopiedKey] = React.useState<string | null>(null);
   const [savedPromptKey, setSavedPromptKey] = React.useState<string | null>(null);
+  const [exportDialect, setExportDialect] = React.useState<VideoExportDialect>("original");
+  const [remixSubject, setRemixSubject] = React.useState("");
 
   const knownUploadDuration =
     inputMode === "upload" &&
@@ -134,10 +157,11 @@ export function VideoReverseEngineerPanel() {
   }, [selectedFile]);
 
   const mutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (focusNotesOverride?: string) => {
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
+      const effectiveFocusNotes = (focusNotesOverride ?? focusNotes).trim() || undefined;
       const parsedStartVal = Number.parseFloat(startOffsetSec);
       const start = Number.isFinite(parsedStartVal) ? Math.max(0, parsedStartVal) : 0;
       const maxWindowEnd = start + limits.maxDurationSec;
@@ -163,7 +187,7 @@ export function VideoReverseEngineerPanel() {
               startOffsetSec: start,
               endOffsetSec: end,
               targetGenerator,
-              focusNotes: focusNotes.trim() || undefined,
+              focusNotes: effectiveFocusNotes,
             },
             {
               signal: controller.signal,
@@ -171,6 +195,7 @@ export function VideoReverseEngineerPanel() {
             },
           ),
           uploadedFile: selectedFile.file,
+          trimStartSec: start,
         };
       }
 
@@ -182,7 +207,7 @@ export function VideoReverseEngineerPanel() {
             startOffsetSec: start,
             endOffsetSec: end,
             targetGenerator,
-            focusNotes: focusNotes.trim() || undefined,
+            focusNotes: effectiveFocusNotes,
           },
           {
             signal: controller.signal,
@@ -190,16 +215,23 @@ export function VideoReverseEngineerPanel() {
           },
         ),
         uploadedFile: null,
+        trimStartSec: start,
       };
     },
-    onSuccess: async ({ output, uploadedFile }) => {
+    onSuccess: async ({ output, uploadedFile, trimStartSec }) => {
       setStageMessage(null);
       setResult(output);
+      setExportDialect("original");
       setExpandedShots({ 1: true });
       setShotThumbnails({});
       qc.invalidateQueries({ queryKey: queryKeys.billing.status() });
       if (uploadedFile) {
-        const timestamps = output.shots.map((s) => parseTimecodeToSeconds(s.startTime));
+        const rawTimestamps = output.shots.map((s) => parseTimecodeToSeconds(s.startTime));
+        const maxRaw = rawTimestamps.reduce((acc, t) => Math.max(acc, t), 0);
+        const timestamps =
+          trimStartSec > 0 && maxRaw < trimStartSec
+            ? rawTimestamps.map((t) => t + trimStartSec)
+            : rawTimestamps;
         const thumbs = await extractShotThumbnails(uploadedFile, timestamps);
         setShotThumbnails(thumbs);
       }
@@ -220,26 +252,34 @@ export function VideoReverseEngineerPanel() {
     },
   });
 
-  const currentSaveKey = result ? `${result.requestId}:${result.masterPrompt}` : null;
+  const activeExportPrompt = React.useMemo(
+    () => (result ? formatVideoPromptForDialect(result, exportDialect) : ""),
+    [result, exportDialect],
+  );
+
+  const currentSaveKey = result
+    ? `${result.requestId}:${exportDialect}:${activeExportPrompt}`
+    : null;
   const isSaved = Boolean(currentSaveKey && savedPromptKey === currentSaveKey);
 
   const saveMutation = useMutation({
     mutationFn: async () => {
       if (!result) throw new Error("No video prompt to save.");
-      const key = `${result.requestId}:${result.masterPrompt}`;
+      const key = `${result.requestId}:${exportDialect}:${activeExportPrompt}`;
       const rawInput =
         focusNotes.trim() ||
         (inputMode === "youtube" ? youtubeUrl.trim() : selectedFile?.file.name) ||
         "Reverse-Engineered Video Prompt";
+      const targetTag = exportDialect === "original" ? result.targetGenerator : exportDialect;
       await orpcClient.prompts.save({
         title: rawInput.slice(0, 80),
         rawInput: rawInput.slice(0, 8000),
-        compiledPrompt: result.masterPrompt.trim().slice(0, 16000),
+        compiledPrompt: activeExportPrompt.trim().slice(0, 16000),
         mode: "video",
         framework: "costar",
         modelId: result.suggestedDraft.modelId || "google-video",
         category: "Motion",
-        tags: ["video", "reverse-engineer", result.targetGenerator],
+        tags: ["video", "reverse-engineer", targetTag],
       });
       return key;
     },
@@ -342,7 +382,22 @@ export function VideoReverseEngineerPanel() {
 
     setValidationError(null);
     setStageMessage("Connecting to video analyzer...");
-    mutation.mutate();
+    mutation.mutate(undefined);
+  };
+
+  const handleRemix = (subjectOverride?: string) => {
+    if (!requireAuth()) return;
+    const targetSubject = (subjectOverride ?? remixSubject).trim();
+    if (!targetSubject) {
+      setValidationError("Describe the subject or setting you want to swap in.");
+      return;
+    }
+    const nextNotes = `Keep the exact camera movement, shot timing, lens optics, lighting geometry, and transitions, but replace the subject/setting with: ${targetSubject}`;
+    setRemixSubject(targetSubject);
+    setFocusNotes(nextNotes);
+    setValidationError(null);
+    setStageMessage("Remixing cinematography with your new subject...");
+    mutation.mutate(nextNotes);
   };
 
   const handleCopy = async (key: string, text: string, label = "Copied to clipboard") => {
@@ -704,6 +759,60 @@ export function VideoReverseEngineerPanel() {
               </span>
             </div>
 
+            {/* Swap Subject, Keep Cinematography Remix Bar */}
+            <div className="rounded-xl p-3.5 bg-[var(--surface-2)] border border-[var(--separator-strong)] space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="video-re-remix-subject"
+                  className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)] flex items-center gap-1.5"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                  <span>Swap Subject, Keep Cinematography</span>
+                </label>
+                <span className="text-[11px] text-[var(--text-secondary)]">
+                  Locks camera, lens &amp; lighting
+                </span>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  id="video-re-remix-subject"
+                  type="text"
+                  value={remixSubject}
+                  onChange={(e) => setRemixSubject(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !mutation.isPending) {
+                      e.preventDefault();
+                      handleRemix();
+                    }
+                  }}
+                  placeholder="e.g. a matte black espresso machine on honed stone..."
+                  className="flex-1 rounded-lg px-3 py-1.5 text-xs bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--separator-subtle)] focus-ring"
+                />
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={mutation.isPending}
+                  onClick={() => handleRemix()}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Remix Shot</span>
+                </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {REMIX_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={mutation.isPending}
+                    onClick={() => handleRemix(preset.instruction)}
+                    className="px-2 py-0.5 rounded-full text-[11px] bg-[var(--surface-1)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--separator-subtle)] hover:border-[var(--separator-strong)] transition-colors cursor-pointer"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {/* Continuity Bible Summary */}
             <div className="space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
@@ -796,6 +905,13 @@ export function VideoReverseEngineerPanel() {
 
                       {isExpanded ? (
                         <div className="px-3.5 pb-3.5 pt-2 border-t border-[var(--separator-subtle)] space-y-2.5 text-xs">
+                          {thumb ? (
+                            <img
+                              src={thumb}
+                              alt={`Shot ${shot.shotNumber} preview frame`}
+                              className="w-full max-h-44 rounded-lg object-cover border border-[var(--separator-subtle)] bg-black"
+                            />
+                          ) : null}
                           <div>
                             <div className="font-semibold text-[var(--text-secondary)] mb-0.5">
                               Motion & Camera
@@ -873,17 +989,23 @@ export function VideoReverseEngineerPanel() {
             </div>
 
             {/* Master Prompt */}
-            <div className="space-y-2 pt-3 border-t border-[var(--separator-subtle)]">
+            <div className="space-y-2.5 pt-3 border-t border-[var(--separator-subtle)]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Master Video Prompt
                 </span>
                 <span className="text-[11px] text-[var(--text-secondary)]">
-                  Shot-by-shot recreation · Ready to paste
+                  Instant model-native export · Ready to paste
                 </span>
               </div>
+              <Tabs
+                ariaLabel="Export prompt format"
+                value={exportDialect}
+                onValueChange={setExportDialect}
+                options={VIDEO_EXPORT_DIALECT_OPTIONS}
+              />
               <div className="p-4 rounded-xl bg-[var(--surface-2)] border border-[var(--separator-subtle)] overflow-x-auto">
-                <SanitizedPromptRenderer content={result.masterPrompt} />
+                <SanitizedPromptRenderer content={activeExportPrompt} />
               </div>
 
               <div className="pt-2 flex flex-wrap items-center gap-2">
@@ -891,10 +1013,16 @@ export function VideoReverseEngineerPanel() {
                   variant="solid"
                   size="sm"
                   onClick={() =>
-                    handleCopy("master", result.masterPrompt, "Copied master video prompt")
+                    handleCopy(
+                      `master-${exportDialect}`,
+                      activeExportPrompt,
+                      exportDialect === "original"
+                        ? "Copied master video prompt"
+                        : `Copied ${exportDialect.replace("_", " / ").toUpperCase()} prompt`,
+                    )
                   }
                 >
-                  {copiedKey === "master" ? (
+                  {copiedKey === `master-${exportDialect}` ? (
                     <Check className="w-3.5 h-3.5" />
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
