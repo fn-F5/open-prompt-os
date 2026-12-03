@@ -152,7 +152,7 @@ export function LibraryPage() {
             >
               <div className="text-sm font-medium">No saved prompts found</div>
               <p className="text-xs text-[var(--text-secondary)]">
-                Create a prompt in the Prompt Generator and click "Save to Library" to build your
+                Compile a prompt in the Prompt Generator and click "Save to Library" to build your
                 repository.
               </p>
               <Button variant="primary-inverse" size="sm" onClick={() => navigate("/compile")}>
