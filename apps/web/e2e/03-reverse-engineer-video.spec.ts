@@ -25,20 +25,11 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
     await page.goto("/");
     await signInViaAuthDialog(page, request, email);
 
-    // 1. Verify [Image | Video] header switcher does NOT shift horizontally on toggle
-    const sourceTablist = page.getByRole("tablist", { name: "Source media type" });
-    await expect(sourceTablist).toBeVisible();
-    const imageModeBox = await sourceTablist.boundingBox();
-    expect(imageModeBox).not.toBeNull();
-
-    await sourceTablist.getByRole("tab", { name: "Video" }).click();
-    const videoModeBox = await sourceTablist.boundingBox();
-    expect(videoModeBox).not.toBeNull();
-    expect(Math.abs((imageModeBox?.x ?? 0) - (videoModeBox?.x ?? 0))).toBeLessThanOrEqual(2);
+    // 1. Unified Video-first UI shows YouTube URL input directly without tab switching
+    const urlInput = page.getByLabel("Public YouTube / Shorts URL");
+    await expect(urlInput).toBeVisible();
 
     // 2. Social link guidance (TikTok -> download MP4 message)
-    await page.getByRole("tab", { name: "YouTube Link" }).click();
-    const urlInput = page.getByLabel("Public YouTube / Shorts URL");
     await urlInput.fill("https://www.tiktok.com/@creator/video/123456");
     await page.getByRole("button", { name: /Reverse Engineer Video/i }).click();
     await expect(page.getByRole("alert")).toContainText(/Download the clip as an MP4/i);
@@ -61,15 +52,14 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
 
     // Ensure no template boilerplate leaked into Master Video Prompt
     const masterText = await page
-      .locator("section[aria-label='Video storyboard and reconstructed prompt'] pre")
+      .locator("section[aria-label='Reverse engineered storyboard and prompt'] pre")
       .innerText();
     expect(masterText).not.toContain("Role:");
     expect(masterText).not.toContain("[Primary_Subject]");
 
     // 4. Local MP4 multipart upload (reset guest quota first)
     await resetQuota(request, "reverse_engineer");
-    await page.getByRole("tab", { name: "Upload Video" }).click();
-    await page.getByLabel("Upload reference video").setInputFiles(FIXTURE_VIDEO_PATH);
+    await page.getByLabel("Upload reference media").setInputFiles(FIXTURE_VIDEO_PATH);
     await expect(page.getByText("sample-2s.mp4")).toBeVisible();
 
     const uploadPromise = page.waitForResponse(

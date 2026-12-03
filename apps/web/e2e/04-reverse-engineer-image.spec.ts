@@ -25,13 +25,13 @@ test.describe("04 - Image Reverse Engineer Regression @smoke", () => {
     await page.goto("/");
     await signInViaAuthDialog(page, request, email);
 
-    // Target modality lives inside Image mode's left pane
+    // Dropping/selecting an image auto-switches to Image mode and reveals Target modality
+    await page.getByLabel("Upload reference media").setInputFiles(FIXTURE_IMAGE_PATH);
+    await expect(page.getByAltText("sample.png")).toBeVisible();
+
     const targetTabs = page.getByRole("tablist", { name: "Target modality" });
     await expect(targetTabs).toBeVisible();
     await targetTabs.getByRole("tab", { name: "Image Prompt" }).click();
-
-    await page.getByLabel("Upload reference image").setInputFiles(FIXTURE_IMAGE_PATH);
-    await expect(page.getByAltText("sample.png")).toBeVisible();
 
     const rpcPromise = page.waitForResponse(
       (res) => res.url().includes("/rpc/prompts/reverseEngineer") && res.status() === 200,

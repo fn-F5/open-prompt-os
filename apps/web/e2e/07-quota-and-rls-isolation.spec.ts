@@ -20,8 +20,6 @@ test.describe("07 - Quota Enforcement & PostgreSQL RLS Tenant Isolation @full", 
   }) => {
     // 1. Unauthenticated Reverse Engineer prompts the user to sign in via AuthDialog
     await page.goto("/");
-    await page.getByRole("tab", { name: "Video", exact: true }).click();
-    await page.getByRole("tab", { name: "YouTube Link" }).click();
     await page
       .getByLabel("Public YouTube / Shorts URL")
       .fill("https://www.youtube.com/watch?v=jNQXAC9IVRw");

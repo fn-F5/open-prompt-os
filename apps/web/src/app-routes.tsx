@@ -100,11 +100,8 @@ export function AppRoutes() {
       <React.Suspense fallback={<SuspenseFallback />}>
         <Routes>
           <Route element={<HybridLayout />}>
-            <Route index element={<ReverseEngineerPage syncUrlWithModality />} />
-            <Route
-              path="video-to-prompt"
-              element={<ReverseEngineerPage initialModality="video" syncUrlWithModality />}
-            />
+            <Route index element={<ReverseEngineerPage />} />
+            <Route path="video-to-prompt" element={<ReverseEngineerPage dedicatedVideoRoute />} />
             <Route path="compile" element={<ComposerPage />} />
             <Route path="improve" element={<ImproveAutopsyPage />} />
             <Route path="reverse-engineer" element={<Navigate to="/" replace />} />
