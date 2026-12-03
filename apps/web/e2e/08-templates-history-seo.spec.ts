@@ -25,14 +25,12 @@ test.describe("08 - Templates, History & SEO Endpoints @full", () => {
     await page.goto("/");
     await signInViaAuthDialog(page, request, email);
     await page.goto("/");
-    await page
-      .getByLabel("Public YouTube / Shorts URL")
-      .fill("https://www.youtube.com/watch?v=jNQXAC9IVRw");
-    await page.getByRole("button", { name: /Reverse Engineer Video/i }).click();
+    await page.getByLabel("YouTube URL").fill("https://www.youtube.com/watch?v=jNQXAC9IVRw");
+    await page.getByRole("button", { name: /Get Prompt from Video/i }).click();
     await expect(page.getByText(/Estimated timestamps/i)).toBeVisible({ timeout: 10_000 });
 
     await page.goto("/history");
-    await page.getByRole("tab", { name: "Reverse Engineer" }).click();
+    await page.getByRole("tab", { name: "Video/Image to Prompt" }).click();
     await expect(page.getByText(/espresso machine|Shot 1 \(00:00/i).first()).toBeVisible({
       timeout: 10_000,
     });

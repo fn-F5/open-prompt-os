@@ -688,24 +688,20 @@ export function ReverseEngineerPage({
               Video to Prompt Generator
             </h1>
           ) : isAuthenticated ? (
-            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">Reverse Engineer</h1>
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">
+              Video/Image to Prompt
+            </h1>
           ) : (
-            <h2 className="text-lg font-semibold tracking-tight">Reverse Engineer</h2>
+            <h2 className="text-lg font-semibold tracking-tight">Video/Image to Prompt</h2>
           )}
           {isAuthenticated || dedicatedVideoRoute ? (
             <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
               {activeMediaKind === "image"
-                ? "Image detected — extracts 6-axis lighting, lens optics, style, and a copy-ready prompt."
-                : "Drop a video clip, reference image, or paste a public YouTube link — auto-detected."}
+                ? "Image detected — extracts lighting, lens optics, style, and a copy-ready prompt."
+                : "Drop a video clip, reference image, or paste a YouTube URL — auto-detected."}
             </p>
           ) : null}
         </div>
-
-        <Badge variant="framework" className="self-start sm:self-center">
-          {activeMediaKind === "image"
-            ? "Image Mode · Auto-detected"
-            : `Video Mode · Up to ${limits.maxDurationSec}s`}
-        </Badge>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
@@ -845,7 +841,7 @@ export function ReverseEngineerPage({
                 className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5"
               >
                 <Link2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-                <span>Public YouTube / Shorts URL</span>
+                <span>YouTube URL</span>
               </label>
               <input
                 id="video-re-youtube-url"
@@ -860,7 +856,7 @@ export function ReverseEngineerPage({
                     if (fileInputRef.current) fileInputRef.current.value = "";
                   }
                 }}
-                placeholder="Or paste https://www.youtube.com/watch?v=... or /shorts/..."
+                placeholder="Paste any YouTube URL"
                 className="w-full rounded-lg px-2.5 py-1.5 text-xs sm:text-sm bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--separator-subtle)] focus-ring"
               />
             </div>
@@ -963,7 +959,7 @@ export function ReverseEngineerPage({
                   htmlFor="video-re-generator"
                   className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
                 >
-                  Target Generator
+                  AI Tool
                 </label>
                 <select
                   id="video-re-generator"
@@ -986,19 +982,19 @@ export function ReverseEngineerPage({
               htmlFor="reverse-engineer-notes"
               className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
             >
-              Focus Notes (Optional)
+              What do you want to change? (Optional)
             </label>
-            <Textarea
+            <input
               id="reverse-engineer-notes"
-              rows={1}
+              type="text"
               value={focusNotes}
               onChange={(e) => setFocusNotes(e.target.value)}
               placeholder={
                 activeMediaKind === "image"
-                  ? "e.g. Emphasize studio rim lighting, 85mm depth of field..."
-                  : "e.g. Match whip-pan & rim lighting, swap product to matte black espresso machine..."
+                  ? "e.g. Keep the lighting, swap subject to a red sports car"
+                  : "e.g. Swap the subject, change lighting, or adjust mood"
               }
-              className="min-h-[40px] py-1.5 text-xs bg-[var(--surface-2)]"
+              className="w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm bg-[var(--surface-2)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--separator-subtle)] focus-ring"
             />
           </div>
 
@@ -1006,10 +1002,10 @@ export function ReverseEngineerPage({
             <span className="text-xs text-[var(--text-secondary)]">
               {videoResult?.remainingDailyRuns !== null &&
               videoResult?.remainingDailyRuns !== undefined
-                ? `${videoResult.remainingDailyRuns} reverse-engineer run(s) left today`
+                ? `${videoResult.remainingDailyRuns} run(s) left today`
                 : activeMediaKind === "image"
-                  ? "Extracts 6 visual axes & copy-ready prompt"
-                  : "Extracts Continuity Bible, shots & audio cues"}
+                  ? "Extracts style, lighting, camera & copy-ready prompt"
+                  : "Extracts scene guide, shots & audio cues"}
             </span>
 
             <div className="flex items-center gap-2">
@@ -1038,8 +1034,8 @@ export function ReverseEngineerPage({
                       ? "Analyzing Image..."
                       : "Analyzing Video..."
                     : activeMediaKind === "image"
-                      ? "Reverse Engineer Image"
-                      : "Reverse Engineer Video"}
+                      ? "Get Prompt from Image"
+                      : "Get Prompt from Video"}
                 </span>
               </Button>
             </div>
@@ -1158,10 +1154,10 @@ export function ReverseEngineerPage({
                 </div>
               </div>
 
-              {/* Continuity Bible Summary */}
+              {/* Scene & Style Guide Summary */}
               <div className="space-y-2">
                 <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Continuity Bible (Visual &amp; Audio Locks)
+                  Scene &amp; Style Guide
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
@@ -1429,7 +1425,7 @@ export function ReverseEngineerPage({
                     }}
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Accept into Composer</span>
+                    <span>Edit in Prompt Generator</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
                 </div>
@@ -1439,7 +1435,7 @@ export function ReverseEngineerPage({
             <>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Badge variant="framework">6-Axis Visual Breakdown</Badge>
+                  <Badge variant="framework">Style, Lighting &amp; Camera</Badge>
                   <span className="text-xs text-[var(--text-secondary)]">
                     Target: {imageTargetMode.toUpperCase()}
                   </span>
@@ -1502,7 +1498,7 @@ export function ReverseEngineerPage({
                     }}
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Accept into Composer</span>
+                    <span>Edit in Prompt Generator</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Button>
                 </div>
@@ -1559,7 +1555,7 @@ export function ReverseEngineerPage({
               Read the Reverse Engineering Guide
             </Link>
             <Link to="/compile" className="text-[var(--accent-text)] hover:underline font-medium">
-              Open Prompt Compiler
+              Open Prompt Generator
             </Link>
             <Link
               to="/templates?mode=video"

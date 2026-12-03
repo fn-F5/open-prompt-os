@@ -79,7 +79,7 @@ export function DocsHubPage() {
               }}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Open Composer</span>
+              <span>Open Prompt Generator</span>
             </Button>
           </div>
         </div>
@@ -196,7 +196,7 @@ export function DocsHubPage() {
                     }}
                   >
                     <Compass className="w-3.5 h-3.5" />
-                    <span>Try in Composer</span>
+                    <span>Try in Prompt Generator</span>
                   </Button>
                 ) : null}
               </div>

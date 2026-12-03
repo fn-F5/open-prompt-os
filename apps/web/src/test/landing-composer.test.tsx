@@ -254,14 +254,20 @@ describe("Open Prompt OS Landing Page & Frontend Plan Verification", () => {
       const mainWorkspace = document.getElementById("main-workspace");
       expect(mainWorkspace?.className).toContain("min-h-[calc(100dvh-3.5rem)]");
       expect(mainWorkspace?.className).toContain("sm:min-h-[calc(100dvh-4rem)]");
-      expect(screen.getByRole("heading", { name: /^Reverse Engineer$/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: /^Video\/Image to Prompt$/i }),
+      ).toBeInTheDocument();
 
       // Anonymous marketing content is mounted below the workspace on /
       expect(screen.getByTestId("anonymous-marketing-content")).toBeInTheDocument();
       expect(screen.getAllByText(/We never train on your prompts/i).length).toBeGreaterThan(0);
 
-      // Navigate to Compiler (/compile), type a prompt and click compile while anonymous -> opens sign-in dialog
-      fireEvent.click(screen.getByRole("link", { name: /^Compiler$/i }));
+      // Navigate to Prompt Generator (/compile), type a prompt and click compile while anonymous -> opens sign-in dialog
+      const firstPromptGeneratorLink = screen.getAllByRole("link", {
+        name: /^Prompt Generator$/i,
+      })[0];
+      if (!firstPromptGeneratorLink) throw new Error("Expected Prompt Generator nav link");
+      fireEvent.click(firstPromptGeneratorLink);
       const textarea = screen.getByLabelText(/Prompt intent and instructions/i);
       expect(textarea).toBeInTheDocument();
       fireEvent.change(textarea, {
@@ -275,8 +281,10 @@ describe("Open Prompt OS Landing Page & Frontend Plan Verification", () => {
       expect(screen.queryByLabelText(/Compiled prompt output/i)).toBeNull();
 
       // Return to home (/) so anonymous marketing content is mounted, then authenticate in-place
-      const reverseEngineerLink = screen.getAllByRole("link", { name: /^Reverse Engineer$/i })[0];
-      if (!reverseEngineerLink) throw new Error("Expected Reverse Engineer nav link");
+      const reverseEngineerLink = screen.getAllByRole("link", {
+        name: /^Video\/Image to Prompt$/i,
+      })[0];
+      if (!reverseEngineerLink) throw new Error("Expected Video/Image to Prompt nav link");
       fireEvent.click(reverseEngineerLink);
       expect(screen.getByTestId("anonymous-marketing-content")).toBeInTheDocument();
 
@@ -302,8 +310,8 @@ describe("Open Prompt OS Landing Page & Frontend Plan Verification", () => {
       });
 
       // Navigate back to Compiler and verify authenticated compilation works
-      const compilerNavLink = screen.getAllByRole("link", { name: /^Compiler$/i })[0];
-      if (!compilerNavLink) throw new Error("Expected Compiler nav link");
+      const compilerNavLink = screen.getAllByRole("link", { name: /^Prompt Generator$/i })[0];
+      if (!compilerNavLink) throw new Error("Expected Prompt Generator nav link");
       fireEvent.click(compilerNavLink);
       fireEvent.click(screen.getByRole("button", { name: /Compile structured prompt/i }));
 

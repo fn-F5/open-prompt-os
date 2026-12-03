@@ -83,9 +83,9 @@ describe("Navigation Placement, Docs Hub, SEO Metadata & AEO Assets", () => {
       const primaryNav = screen.getByRole("navigation", { name: "Primary marketing navigation" });
       const desktopLinks = within(primaryNav).getAllByRole("link");
       expect(desktopLinks.map((link) => link.textContent)).toEqual([
-        "Reverse Engineer",
-        "Compiler",
-        "Improve & Autopsy",
+        "Video/Image to Prompt",
+        "Prompt Generator",
+        "Fix My Prompt",
         "Templates",
         "Pricing",
       ]);
@@ -99,9 +99,9 @@ describe("Navigation Placement, Docs Hub, SEO Metadata & AEO Assets", () => {
       const mobileNav = screen.getByRole("navigation", { name: "Mobile navigation" });
       const mobileLinks = within(mobileNav).getAllByRole("link");
       expect(mobileLinks.map((link) => link.textContent)).toEqual([
-        "Reverse Engineer",
-        "Compiler",
-        "Improve & Autopsy",
+        "Video/Image to Prompt",
+        "Prompt Generator",
+        "Fix My Prompt",
         "Templates",
         "Pricing",
       ]);
@@ -134,9 +134,9 @@ describe("Navigation Placement, Docs Hub, SEO Metadata & AEO Assets", () => {
       const workspaceNav = screen.getByRole("navigation", { name: "Workspace navigation" });
       const workspaceLinks = within(workspaceNav).getAllByRole("link");
       expect(workspaceLinks.map((link) => link.textContent)).toEqual([
-        "Reverse Engineer",
-        "Compiler",
-        "Improve & Autopsy",
+        "Video/Image to Prompt",
+        "Prompt Generator",
+        "Fix My Prompt",
         "Library",
         "Templates",
       ]);
@@ -442,9 +442,9 @@ describe("Navigation Placement, Docs Hub, SEO Metadata & AEO Assets", () => {
       expect(screen.getByText(/No documentation guides matched/i)).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: /Reset docs filters/i }));
 
-      const tryButtons = screen.getAllByRole("button", { name: /Try in Composer/i });
+      const tryButtons = screen.getAllByRole("button", { name: /Try in Prompt Generator/i });
       const firstTry = tryButtons[0];
-      if (!firstTry) throw new Error("Expected Try in Composer button");
+      if (!firstTry) throw new Error("Expected Try in Prompt Generator button");
       fireEvent.click(firstTry);
       expect(screen.getByTestId("composer-dest")).toBeInTheDocument();
     });

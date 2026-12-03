@@ -105,9 +105,9 @@ export function MarketingNavbar() {
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const navLinks = [
-    { to: "/", label: "Reverse Engineer" },
-    { to: "/compile", label: "Compiler" },
-    { to: "/improve", label: "Improve & Autopsy" },
+    { to: "/", label: "Video/Image to Prompt" },
+    { to: "/compile", label: "Prompt Generator" },
+    { to: "/improve", label: "Fix My Prompt" },
     { to: "/templates", label: "Templates" },
     { to: "/pricing", label: "Pricing" },
   ];
@@ -346,9 +346,9 @@ export function AppNavbar() {
   });
 
   const navLinks = [
-    { to: "/", label: "Reverse Engineer" },
-    { to: "/compile", label: "Compiler" },
-    { to: "/improve", label: "Improve & Autopsy" },
+    { to: "/", label: "Video/Image to Prompt" },
+    { to: "/compile", label: "Prompt Generator" },
+    { to: "/improve", label: "Fix My Prompt" },
     { to: "/library", label: "Library" },
     { to: "/templates", label: "Templates" },
   ];

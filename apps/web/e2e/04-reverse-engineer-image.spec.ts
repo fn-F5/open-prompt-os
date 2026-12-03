@@ -36,13 +36,13 @@ test.describe("04 - Image Reverse Engineer Regression @smoke", () => {
     const rpcPromise = page.waitForResponse(
       (res) => res.url().includes("/rpc/prompts/reverseEngineer") && res.status() === 200,
     );
-    await page.getByRole("button", { name: /Reverse Engineer Image/i }).click();
+    await page.getByRole("button", { name: /Get Prompt from Image/i }).click();
     await rpcPromise;
 
-    await expect(page.getByText(/6-Axis Visual Breakdown/i)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Style, Lighting & Camera/i)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/Reconstructed Prompt/i)).toBeVisible();
 
-    await page.getByRole("button", { name: /Accept into Composer/i }).click();
+    await page.getByRole("button", { name: /Edit in Prompt Generator/i }).click();
     await expect(page).toHaveURL(/\/compile$/);
   });
 });

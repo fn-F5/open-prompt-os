@@ -538,14 +538,14 @@ export function VideoReverseEngineerPanel() {
               className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
             >
               <Link2 className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-              <span>Public YouTube / Shorts URL</span>
+              <span>YouTube URL</span>
             </label>
             <input
               id="video-re-youtube-url"
               type="url"
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              placeholder="https://www.youtube.com/watch?v=... or /shorts/..."
+              placeholder="Paste any YouTube URL"
               className="w-full rounded-lg px-3 py-2 text-sm bg-[var(--surface-1)] text-[var(--text-primary)] border border-[var(--separator-subtle)] focus-ring"
             />
             <p className="text-xs text-[var(--text-secondary)]">
@@ -640,7 +640,7 @@ export function VideoReverseEngineerPanel() {
               htmlFor="video-re-generator"
               className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
             >
-              Target Generator
+              AI Tool
             </label>
             <select
               id="video-re-generator"
@@ -662,13 +662,13 @@ export function VideoReverseEngineerPanel() {
             htmlFor="video-re-focus"
             className="text-xs font-semibold uppercase tracking-wider"
           >
-            Focus Notes (Optional)
+            What do you want to change? (Optional)
           </label>
           <Textarea
             id="video-re-focus"
             value={focusNotes}
             onChange={(e) => setFocusNotes(e.target.value)}
-            placeholder="e.g. Match the whip-pan transition and rim lighting, swap product to a matte black espresso machine..."
+            placeholder="e.g. Swap the subject, change lighting, or adjust mood"
             className="min-h-[76px] bg-[var(--surface-2)]"
           />
         </div>
@@ -676,8 +676,8 @@ export function VideoReverseEngineerPanel() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--separator-subtle)]">
           <span className="text-xs text-[var(--text-secondary)]">
             {result?.remainingDailyRuns !== null && result?.remainingDailyRuns !== undefined
-              ? `${result.remainingDailyRuns} reverse-engineer run(s) left today`
-              : "Extracts Continuity Bible, shots & audio cues"}
+              ? `${result.remainingDailyRuns} run(s) left today`
+              : "Extracts Scene & Style Guide, shots & audio cues"}
           </span>
 
           <div className="flex items-center gap-2">
@@ -696,7 +696,7 @@ export function VideoReverseEngineerPanel() {
             ) : null}
             <Button variant="primary-inverse" onClick={handleRun} disabled={mutation.isPending}>
               <Clapperboard className="w-4 h-4" />
-              <span>{mutation.isPending ? "Analyzing Video..." : "Reverse Engineer Video"}</span>
+              <span>{mutation.isPending ? "Analyzing Video..." : "Get Prompt from Video"}</span>
             </Button>
           </div>
         </div>
@@ -738,7 +738,7 @@ export function VideoReverseEngineerPanel() {
               Ready for Video Breakdown
             </div>
             <p className="text-xs max-w-sm mx-auto">
-              Upload a video clip or paste a public YouTube link to extract a Continuity Bible,
+              Upload a video clip or paste a public YouTube link to extract a Scene & Style Guide,
               shot-by-shot camera choreography, audio cues, and a ready-to-run prompt.
             </p>
           </div>
@@ -816,7 +816,7 @@ export function VideoReverseEngineerPanel() {
             {/* Continuity Bible Summary */}
             <div className="space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Continuity Bible (Visual & Audio Locks)
+                Scene & Style Guide
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {[

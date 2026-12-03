@@ -93,11 +93,11 @@ export function buildSoftwareApplicationSchema(
       description: "Instant free access with no sign-up required",
     },
     featureList: [
-      "Guided AI Prompt Builder & Generator (Text, Image, Video)",
+      "Guided AI Prompt Generator (Text, Image, Video)",
       "CO-STAR, RISE, CARE, and Chain-of-Thought Frameworks",
-      "Prompt Autopsy Optimizer & 8-Category Root-Cause Diagnostics",
-      "6-Axis Image-to-Prompt Reverse Engineering",
-      "Video & YouTube-to-Prompt Reverse Engineering",
+      "Fix My Prompt (Prompt Autopsy) Optimizer & 8-Category Diagnostics",
+      "Image-to-Prompt Style, Lighting & Camera Extractor",
+      "Video & YouTube-to-Prompt Extractor",
       "One-Click Send to ChatGPT, Claude, and Gemini",
       "Zero Model Training Privacy Guarantee",
     ],
@@ -330,7 +330,7 @@ export function buildPricingSeo(origin = getSiteOrigin()): SeoMetadata {
           name: SITE_NAME,
         },
         description:
-          "Full-lifecycle AI prompt engineering studio with Prompt Compiler, Prompt Autopsy, Reverse Engineer, and Template Library.",
+          "Full-lifecycle AI prompt studio with Video/Image to Prompt, Prompt Generator, Fix My Prompt (Prompt Autopsy), and Template Library.",
         offers: DEFAULT_PRICING_PLANS.map((plan) => ({
           "@type": "Offer",
           name: `${plan.name} Plan`,
@@ -399,9 +399,9 @@ export const STATIC_ROUTE_SEO = {
     ],
   }),
   compile: {
-    title: `AI Prompt Generator & Builder (Prompt Compiler) | ${SITE_NAME}`,
+    title: `Free AI Prompt Generator for ChatGPT, Claude & Gemini | ${SITE_NAME}`,
     description:
-      "Structured AI prompt generator and builder for ChatGPT, Claude, Gemini, Imagen, FLUX & Veo using CO-STAR, RISE, CARE, and Chain-of-Thought frameworks.",
+      "Generate structured, ready-to-paste AI prompts for ChatGPT, Claude, Gemini, Imagen, FLUX & Veo with proven frameworks and one-click send.",
     canonicalPath: "/compile",
     ogType: "website",
     keywords: [
@@ -421,9 +421,9 @@ export const STATIC_ROUTE_SEO = {
       buildWebSiteSchema(),
       buildSoftwareApplicationSchema(undefined, {
         path: "/compile",
-        name: "Open Prompt OS — Prompt Compiler",
+        name: "Open Prompt OS — Prompt Generator",
         description:
-          "Guided multi-modal AI prompt generator and builder for Text, Image, and Video using CO-STAR, RISE, CARE, and Chain-of-Thought frameworks.",
+          "Guided multi-modal AI Prompt Generator for Text, Image, and Video using CO-STAR, RISE, CARE, and Chain-of-Thought frameworks.",
       }),
     ],
   } satisfies SeoMetadata,
@@ -472,7 +472,7 @@ export const STATIC_ROUTE_SEO = {
           },
           {
             name: "Review 8-category diagnostic findings and apply the fix",
-            text: "Inspect critical and warning findings, then copy or Accept into Composer in one click.",
+            text: "Inspect critical and warning findings, then copy or open in the Prompt Generator in one click.",
           },
         ],
       }),
@@ -515,12 +515,12 @@ export const STATIC_ROUTE_SEO = {
             text: "Add an MP4, WebM, or MOV file or a public YouTube link, then trim the clip window up to 30 seconds.",
           },
           {
-            name: "Run Video Reverse Engineering",
-            text: "Analyze camera movement, lens optics, scene transitions, lighting, and audio DNA in seconds.",
+            name: "Extract the video prompt",
+            text: "Analyze camera movement, lens optics, scene transitions, lighting, and audio cues in seconds.",
           },
           {
             name: "Copy your Veo, Sora, or Runway prompt",
-            text: "Paste the copy-ready prompt directly into your video model or open it in the Prompt Compiler.",
+            text: "Paste the copy-ready prompt directly into your video model or open it in the Prompt Generator.",
           },
         ],
       }),
@@ -544,16 +544,17 @@ export const STATIC_ROUTE_SEO = {
     ],
   }),
   reverseEngineer: (origin = getSiteOrigin()): SeoMetadata => ({
-    title: `Image & Video to Prompt Generator | ${SITE_NAME}`,
+    title: `Video/Image to Prompt Generator | ${SITE_NAME}`,
     description:
-      "Extract copy-ready prompts from any image, video clip, or YouTube link—lighting, lens optics, motion, style, and guardrails for Imagen, FLUX & Veo.",
+      "Extract copy-ready prompts from any video clip, YouTube URL, or image—lighting, lens optics, motion, style, and guardrails for Veo, Sora, Imagen & FLUX.",
     canonicalPath: "/",
     ogType: "website",
     keywords: [
-      "image to prompt",
-      "image to prompt generator",
       "video to prompt",
+      "image to prompt",
+      "video/image to prompt",
       "video to prompt generator",
+      "image to prompt generator",
       "YouTube to prompt",
       "extract prompt from image",
       "reverse engineer AI prompt",
@@ -563,9 +564,9 @@ export const STATIC_ROUTE_SEO = {
       buildWebSiteSchema(origin),
       buildSoftwareApplicationSchema(origin, {
         path: "/",
-        name: "Open Prompt OS — Reverse Engineer Image to Prompt",
+        name: "Open Prompt OS — Video/Image to Prompt Generator",
         description:
-          "6-axis visual prompt extractor converting reference images into customizable Image and Video generation prompts.",
+          "Visual prompt extractor turning reference images, video clips, and YouTube links into copy-ready Image and Video prompts.",
       }),
       buildHowToSchema({
         origin,
