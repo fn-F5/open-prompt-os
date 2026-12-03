@@ -259,12 +259,10 @@ export function ImproveAutopsyPage() {
       <SeoHead meta={seoMeta} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            AI Prompt Optimizer &amp; Prompt Autopsy
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Fix My Prompt</h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Paste a rough prompt to sharpen its structure, or add a failed AI reply to run Prompt
-            Autopsy across 8 defect categories and get a copy-ready fix.
+            Sharpen a rough prompt, or paste a failed AI reply to diagnose why it missed the mark
+            (Prompt Autopsy) and get a copy-ready fix.
           </p>
         </div>
 
@@ -707,7 +705,7 @@ export function ImproveAutopsyPage() {
                       }}
                     >
                       <Check className="w-3.5 h-3.5" />
-                      <span>Accept into Composer</span>
+                      <span>Edit in Prompt Generator</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Button>
                   </div>

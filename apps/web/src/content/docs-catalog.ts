@@ -49,7 +49,7 @@ export const HOME_AEO_FAQS: readonly DocFaqItem[] = [
   {
     question: "What is Open Prompt OS and how is it different from a basic prompt generator?",
     answer:
-      "Open Prompt OS is a full-lifecycle prompt engineering workbench rather than a one-shot generator. It combines a guided multi-modal Prompt Compiler (Text, Image, Video), a root-cause Prompt Autopsy debugger across 8 failure categories, an image and video Reverse Engineer tool, a private prompt library, and one-click dispatch to ChatGPT, Claude, and Gemini.",
+      "Open Prompt OS is a full-lifecycle AI prompt studio rather than a one-shot generator. It combines a guided multi-modal Prompt Generator (Text, Image, Video), Fix My Prompt (with Prompt Autopsy debugging across 8 failure categories), a Video/Image to Prompt extractor, a private prompt library, and one-click send to ChatGPT, Claude, and Gemini.",
   },
   {
     question: "Which prompt framework should I choose: CO-STAR, RISE, CARE, or Chain-of-Thought?",
@@ -82,7 +82,7 @@ export const DOCS_CATALOG: readonly DocArticle[] = [
     description:
       "Learn how to compile structured, model-calibrated prompts for ChatGPT, Claude, Gemini, Imagen, FLUX, and Veo in 60 seconds with zero sign-up.",
     tldrAnswer:
-      "Open Prompt OS turns rough one-line ideas into structured, model-calibrated prompt specifications across Text, Image, and Video modes. Enter your intent in the Composer, tap visual parameter cards (Goal, Audience, Constraints, Format, Guardrails), pick a target AI model, and dispatch directly to ChatGPT, Claude, or Gemini in one click.",
+      "Open Prompt OS turns rough one-line ideas into structured, model-calibrated prompts across Text, Image, and Video modes. Enter your idea in the Prompt Generator, tap visual parameter cards (Goal, Audience, Constraints, Format, Guardrails), pick a target AI model, and send directly to ChatGPT, Claude, or Gemini in one click.",
     readingTimeMinutes: 3,
     updatedAt: "2026-11-15T10:00:00.000Z",
     keywords: [
@@ -117,24 +117,24 @@ export const DOCS_CATALOG: readonly DocArticle[] = [
           headers: ["Surface", "Route", "Primary Purpose"],
           rows: [
             [
-              "Reverse Engineer",
+              "Video/Image to Prompt",
               "/",
-              "Extract a 6-axis visual prompt from any PNG, JPEG, or WebP image or video clip",
+              "Extract a copy-ready prompt, camera motion, lighting, and style from any PNG, JPEG, or WebP image or video clip",
             ],
             [
-              "Prompt Compiler",
+              "Prompt Generator",
               "/compile",
               "Build structured prompts from scratch with live streaming",
             ],
             [
-              "Improve & Prompt Autopsy",
+              "Fix My Prompt (Prompt Autopsy)",
               "/improve",
-              "Optimize drafts or diagnose failed outputs across 8 root causes",
+              "Optimize rough drafts or diagnose failed outputs across 8 root causes",
             ],
             [
               "Template Gallery",
               "/templates",
-              "Browse curated blueprints and load them into the Composer in one click",
+              "Browse curated blueprints and load them into the Prompt Generator in one click",
             ],
             [
               "Library & History",
@@ -159,7 +159,7 @@ export const DOCS_CATALOG: readonly DocArticle[] = [
     ],
     relatedTemplateSlugs: ["staff-architecture-rfc-review", "technical-product-launch-aeo-brief"],
     composerAction: {
-      label: "Try Quickstart Draft in Composer",
+      label: "Try Quickstart Draft in Prompt Generator",
       mode: "text",
       framework: "costar",
       draft: {
@@ -357,7 +357,7 @@ Provide an Executive Verdict, Failure Mode Matrix, and step-by-step Hardening Pl
     ],
     relatedTemplateSlugs: ["strict-json-schema-extractor", "blameless-sre-incident-postmortem"],
     composerAction: {
-      label: "Open Improve & Autopsy Tool",
+      label: "Open Fix My Prompt",
       mode: "text",
       framework: "care",
       draft: {
@@ -447,17 +447,18 @@ Provide an Executive Verdict, Failure Mode Matrix, and step-by-step Hardening Pl
   },
   {
     slug: "reverse-engineering-prompts",
-    title: "Reverse Engineering Reference Images & Videos into Copy-Ready Prompts",
-    shortTitle: "Reverse Engineer Guide",
+    title: "Video/Image to Prompt: Turning Reference Clips & Photos into Copy-Ready Prompts",
+    shortTitle: "Video/Image to Prompt Guide",
     category: "Image & Video Studio",
     description:
-      "Turn any reference image or video clip into a detailed visual/temporal breakdown and copy-pasteable prompt for Imagen, FLUX, Veo, Sora, or Runway.",
+      "Turn any reference image or video clip into a clear style, lighting, and camera breakdown plus a copy-pasteable prompt for Imagen, FLUX, Veo, Sora, or Runway.",
     tldrAnswer:
-      "Upload a PNG, JPEG, or WebP image (or an MP4/WebM/MOV clip or public YouTube link) on / to extract lighting, lens optics, motion choreography, and audio DNA alongside a detailed, copy-pasteable prompt ready to run immediately.",
+      "Upload a PNG, JPEG, or WebP image (or an MP4/WebM/MOV clip or public YouTube link) on / to extract lighting, lens optics, motion choreography, and audio cues alongside a detailed, copy-pasteable prompt ready to run immediately.",
     readingTimeMinutes: 3,
     updatedAt: "2026-11-15T10:00:00.000Z",
     keywords: [
       "image to prompt",
+      "video to prompt",
       "reverse engineer ai image",
       "extract prompt from photo",
       "visual anatomy prompt",
@@ -465,9 +466,9 @@ Provide an Executive Verdict, Failure Mode Matrix, and step-by-step Hardening Pl
     sections: [
       {
         id: "six-axis-anatomy",
-        heading: "The 6-Axis Visual Anatomy",
+        heading: "Style, Lighting & Camera Breakdown",
         paragraphs: [
-          "Rather than outputting a flat caption, Reverse Engineer decomposes your reference image into six controllable axes so you can keep the lighting and lens while swapping the subject:",
+          "Rather than outputting a flat caption, Video/Image to Prompt breaks your reference image into six controllable parts so you can keep the lighting and lens while swapping the subject:",
         ],
         bullets: [
           "Subject — Core object, material finish, and foreground placement",
@@ -481,9 +482,9 @@ Provide an Executive Verdict, Failure Mode Matrix, and step-by-step Hardening Pl
     ],
     faqs: [
       {
-        question: "Can Reverse Engineer output a video motion prompt from a still image?",
+        question: "Can Video/Image to Prompt output a video motion prompt from a still image?",
         answer:
-          "Yes. Toggle the target modality to 'Video Motion Prompt' on / before running analysis to extrapolate camera motion and temporal beats from your reference keyframe.",
+          "Yes. Toggle the target mode to 'Video Motion Prompt' on / before running analysis to extrapolate camera motion and temporal beats from your reference keyframe.",
       },
     ],
     relatedTemplateSlugs: [

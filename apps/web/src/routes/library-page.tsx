@@ -113,7 +113,7 @@ export function LibraryPage() {
           <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
             {activeTab === "library"
               ? "Your private, RLS-isolated system of record for operational prompts."
-              : "Automatic chronological log of all Prompt Generation, Improve, Autopsy, and Reverse Engineer runs."}
+              : "Automatic chronological log of all Prompt Generator, Fix My Prompt, and Video/Image to Prompt runs."}
           </p>
         </div>
 
@@ -152,11 +152,11 @@ export function LibraryPage() {
             >
               <div className="text-sm font-medium">No saved prompts found</div>
               <p className="text-xs text-[var(--text-secondary)]">
-                Compile a prompt in the Composer and click "Save to Library" to build your
+                Compile a prompt in the Prompt Generator and click "Save to Library" to build your
                 repository.
               </p>
               <Button variant="primary-inverse" size="sm" onClick={() => navigate("/compile")}>
-                Open Composer
+                Open Prompt Generator
               </Button>
             </div>
           ) : (

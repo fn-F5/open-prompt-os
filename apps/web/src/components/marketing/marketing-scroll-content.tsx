@@ -357,7 +357,7 @@ export function MarketingScrollContent() {
               to="/improve"
               className="inline-flex items-center gap-2 font-mono text-[13px] font-normal text-[var(--cyan-text)] hover:underline focus-ring rounded"
             >
-              <span>Open Improve & Prompt Autopsy</span>
+              <span>Open Fix My Prompt</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </article>

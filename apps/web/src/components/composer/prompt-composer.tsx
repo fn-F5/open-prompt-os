@@ -194,7 +194,7 @@ export function PromptComposer({
     <div className="relative">
       <div className="mb-2 sm:mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
         <div>
-          <h1 className="text-lg sm:text-2xl font-medium tracking-[-0.03em]">Prompt Compiler</h1>
+          <h1 className="text-lg sm:text-2xl font-medium tracking-[-0.03em]">Prompt Generator</h1>
           <p className="text-xs sm:text-sm [@media(max-height:600px)]:hidden text-[var(--text-secondary)] max-w-2xl">
             Draft, parameterize, and dispatch model-specific prompts from your workspace.
           </p>

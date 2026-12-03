@@ -90,7 +90,7 @@ describe("LLM-only auth gates", () => {
     expect(await screen.findByAltText("sample.png")).toBeInTheDocument();
     expect(getAuthDialogState().isOpen).toBe(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Reverse Engineer Image" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get Prompt from Image" }));
     expect(getAuthDialogState()).toMatchObject({
       isOpen: true,
       reason: "action_required",
@@ -143,7 +143,7 @@ describe("LLM-only auth gates", () => {
     expect(await screen.findByText("clip.mp4")).toBeInTheDocument();
     expect(getAuthDialogState().isOpen).toBe(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Reverse Engineer Video" }));
+    fireEvent.click(screen.getByRole("button", { name: "Get Prompt from Video" }));
     expect(getAuthDialogState()).toMatchObject({
       isOpen: true,
       reason: "action_required",

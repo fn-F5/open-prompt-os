@@ -70,12 +70,11 @@ describe("Unified Video-First Reverse Engineer Studio", () => {
   it("defaults to Video-first mode with zero nested source/upload tabs and hides image-only controls", () => {
     renderReverseEngineer();
 
-    expect(screen.getByText(/Video Mode · Up to 30s/i)).toBeInTheDocument();
-    expect(screen.getByLabelText("Public YouTube / Shorts URL")).toBeInTheDocument();
+    expect(screen.getByLabelText("YouTube URL")).toBeInTheDocument();
     expect(screen.getByLabelText("Start (sec)")).toBeInTheDocument();
     expect(screen.getByLabelText("End (sec)")).toBeInTheDocument();
-    expect(screen.getByLabelText("Target Generator")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Reverse Engineer Video/i })).toBeInTheDocument();
+    expect(screen.getByLabelText("AI Tool")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Get Prompt from Video/i })).toBeInTheDocument();
 
     // Progressive disclosure: no legacy nested tab bars or image-only modality toggle on initial load
     expect(screen.queryByRole("tablist", { name: "Source media type" })).toBeNull();
@@ -105,16 +104,14 @@ describe("Unified Video-First Reverse Engineer Studio", () => {
     fireEvent.change(fileInput, { target: { files: [validImage] } });
 
     expect(await screen.findByAltText("studio.png")).toBeInTheDocument();
-    expect(screen.getByText(/Image Mode · Auto-detected/i)).toBeInTheDocument();
     expect(screen.getByRole("tablist", { name: "Target modality" })).toBeInTheDocument();
-    expect(screen.queryByLabelText("Public YouTube / Shorts URL")).toBeNull();
-    expect(screen.getByRole("button", { name: /Reverse Engineer Image/i })).toBeInTheDocument();
+    expect(screen.queryByLabelText("YouTube URL")).toBeNull();
+    expect(screen.getByRole("button", { name: /Get Prompt from Image/i })).toBeInTheDocument();
 
     // Remove resets back to Video-first mode
     fireEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(screen.queryByAltText("studio.png")).not.toBeInTheDocument();
-    expect(screen.getByText(/Video Mode · Up to 30s/i)).toBeInTheDocument();
-    expect(screen.getByLabelText("Public YouTube / Shorts URL")).toBeInTheDocument();
+    expect(screen.getByLabelText("YouTube URL")).toBeInTheDocument();
   });
 
   it("applies coyote-time grace window on dragLeave to prevent dropzone border flicker", () => {
@@ -157,8 +154,8 @@ describe("Unified Video-First Reverse Engineer Studio", () => {
 
     const startInput = screen.getByLabelText("Start (sec)") as HTMLInputElement;
     const endInput = screen.getByLabelText("End (sec)") as HTMLInputElement;
-    const urlInput = screen.getByLabelText("Public YouTube / Shorts URL");
-    const runBtn = screen.getByRole("button", { name: /Reverse Engineer Video/i });
+    const urlInput = screen.getByLabelText("YouTube URL");
+    const runBtn = screen.getByRole("button", { name: /Get Prompt from Video/i });
 
     // Sliding 30s clamp: Start 45 + End 99 -> End clamps to 75
     fireEvent.change(startInput, { target: { value: "45" } });
@@ -212,11 +209,11 @@ describe("Unified Video-First Reverse Engineer Studio", () => {
     const spy = vi.spyOn(orpcClient.prompts, "reverseEngineerVideo");
     renderReverseEngineer();
 
-    const urlInput = screen.getByLabelText("Public YouTube / Shorts URL");
+    const urlInput = screen.getByLabelText("YouTube URL");
     fireEvent.change(urlInput, {
       target: { value: "https://www.youtube.com/watch?v=jNQXAC9IVRw" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Video/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Get Prompt from Video/i }));
 
     await waitFor(() => {
       expect(screen.getByLabelText(/Swap Subject, Keep Cinematography/i)).toBeInTheDocument();
@@ -253,10 +250,10 @@ describe("Unified Video-First Reverse Engineer Studio", () => {
     );
 
     renderReverseEngineer();
-    fireEvent.change(screen.getByLabelText("Public YouTube / Shorts URL"), {
+    fireEvent.change(screen.getByLabelText("YouTube URL"), {
       target: { value: "https://www.youtube.com/watch?v=jNQXAC9IVRw" },
     });
-    fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Video/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Get Prompt from Video/i }));
 
     expect(await screen.findByText(/Analyzing frames & camera motion/i)).toBeInTheDocument();
     const stopBtn = screen.getByRole("button", { name: "Stop" });
@@ -264,7 +261,7 @@ describe("Unified Video-First Reverse Engineer Studio", () => {
 
     expect(capturedSignal?.aborted).toBe(true);
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Reverse Engineer Video/i })).not.toBeDisabled();
+      expect(screen.getByRole("button", { name: /Get Prompt from Video/i })).not.toBeDisabled();
     });
     expect(screen.queryByRole("alert")).toBeNull();
   });

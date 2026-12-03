@@ -205,17 +205,17 @@ export function HybridLayout() {
             <ul className="space-y-2.5">
               <li>
                 <Link to="/compile" className="hover:text-[var(--text-primary)] focus-ring rounded">
-                  Prompt Compiler
+                  Prompt Generator
                 </Link>
               </li>
               <li>
                 <Link to="/improve" className="hover:text-[var(--text-primary)] focus-ring rounded">
-                  Improve & Autopsy
+                  Fix My Prompt
                 </Link>
               </li>
               <li>
                 <Link to="/" className="hover:text-[var(--text-primary)] focus-ring rounded">
-                  Reverse Engineer
+                  Video/Image to Prompt
                 </Link>
               </li>
               <li>

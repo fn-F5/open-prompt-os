@@ -18,7 +18,7 @@ const KIND_LABELS: Record<GenerationKind, string> = {
   compose: "Prompt Generation",
   refine: "Improve",
   autopsy: "Prompt Autopsy",
-  reverse_engineer: "Reverse Engineer",
+  reverse_engineer: "Video/Image to Prompt",
   guest_import: "Guest Import",
 };
 
@@ -125,7 +125,7 @@ export function HistoryPanel() {
               { value: "compose", label: "Prompt Generation" },
               { value: "refine", label: "Improve" },
               { value: "autopsy", label: "Autopsy" },
-              { value: "reverse_engineer", label: "Reverse Engineer" },
+              { value: "reverse_engineer", label: "Video/Image to Prompt" },
               { value: "guest_import", label: "Guest Import" },
             ]}
           />
@@ -173,7 +173,7 @@ export function HistoryPanel() {
           <p className="text-xs text-[var(--text-secondary)]">
             {hasFilters
               ? "No recorded runs match your current filter criteria."
-              : "Run a Prompt Generation, Improve, Autopsy, or Reverse Engineer session to see it recorded here."}
+              : "Run a Prompt Generator, Fix My Prompt, or Video/Image to Prompt session to see it recorded here."}
           </p>
           {hasFilters ? (
             <Button
@@ -189,7 +189,7 @@ export function HistoryPanel() {
             </Button>
           ) : (
             <Button variant="primary-inverse" size="sm" onClick={() => navigate("/compile")}>
-              Open Composer
+              Open Prompt Generator
             </Button>
           )}
         </div>
@@ -224,7 +224,7 @@ export function HistoryPanel() {
                     {item.inputImageUrl ? (
                       <img
                         src={item.inputImageUrl}
-                        alt="Reverse Engineer visual reference"
+                        alt="Uploaded visual reference"
                         className="max-h-32 w-auto rounded-lg object-contain border border-[var(--separator-subtle)] bg-[var(--surface-1)]"
                       />
                     ) : null}
@@ -324,8 +324,8 @@ export function HistoryPage() {
         <Badge variant="framework">Activity Ledger</Badge>
         <h1 className="text-2xl font-semibold">Sign in to access Interaction History</h1>
         <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-          Review all past prompt generations, improvements, autopsies, and reverse-engineered
-          prompts in your workspace.
+          Review all past prompt generations, Fix My Prompt runs, and Video/Image to Prompt
+          extractions in your workspace.
         </p>
         <Button
           variant="primary-inverse"
@@ -352,8 +352,8 @@ export function HistoryPage() {
             Interaction History
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
-            Automatic chronological log of all Prompt Generation, Improve, Autopsy, and Reverse
-            Engineer runs.
+            Automatic chronological log of all Prompt Generator, Fix My Prompt (Prompt Autopsy), and
+            Video/Image to Prompt runs.
           </p>
         </div>
       </div>

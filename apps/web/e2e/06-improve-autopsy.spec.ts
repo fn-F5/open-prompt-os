@@ -46,7 +46,7 @@ test.describe("06 - Improve & Prompt Autopsy @full", () => {
       { timeout: 10_000 },
     );
 
-    const acceptBtn = page.getByRole("button", { name: /Accept into Composer/i });
+    const acceptBtn = page.getByRole("button", { name: /Edit in Prompt Generator/i });
     await expect(acceptBtn).toBeVisible();
     await acceptBtn.click();
     await expect(page).toHaveURL(/\/compile$/);

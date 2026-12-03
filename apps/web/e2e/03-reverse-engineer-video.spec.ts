@@ -26,12 +26,12 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
     await signInViaAuthDialog(page, request, email);
 
     // 1. Unified Video-first UI shows YouTube URL input directly without tab switching
-    const urlInput = page.getByLabel("Public YouTube / Shorts URL");
+    const urlInput = page.getByLabel("YouTube URL");
     await expect(urlInput).toBeVisible();
 
     // 2. Social link guidance (TikTok -> download MP4 message)
     await urlInput.fill("https://www.tiktok.com/@creator/video/123456");
-    await page.getByRole("button", { name: /Reverse Engineer Video/i }).click();
+    await page.getByRole("button", { name: /Get Prompt from Video/i }).click();
     await expect(page.getByRole("alert")).toContainText(/Download the clip as an MP4/i);
 
     // 3. Valid YouTube URL -> real SSE stream -> Continuity Bible + Shots + Detailed Master Prompt
@@ -40,12 +40,12 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
         res.url().includes("/api/prompts/reverse-engineer-video/stream") && res.status() === 200,
     );
     await urlInput.fill("https://www.youtube.com/watch?v=jNQXAC9IVRw");
-    await page.getByRole("button", { name: /Reverse Engineer Video/i }).click();
+    await page.getByRole("button", { name: /Get Prompt from Video/i }).click();
     const sseRes = await ssePromise;
     expect(sseRes.headers()["content-type"]).toContain("text/event-stream");
 
     await expect(page.getByText(/Estimated timestamps/i)).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Continuity Bible/i)).toBeVisible();
+    await expect(page.getByText(/Scene & Style Guide/i)).toBeVisible();
     await expect(page.getByText(/Shot-by-Shot Storyboard/i)).toBeVisible();
     await expect(page.getByText(/Shot 1 \(00:00/i)).toBeVisible();
     await expect(page.getByText(/Shot 2 \(00:/i)).toBeVisible();
@@ -66,12 +66,12 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
       (res) =>
         res.url().includes("/api/prompts/reverse-engineer-video/stream") && res.status() === 200,
     );
-    await page.getByRole("button", { name: /Reverse Engineer Video/i }).click();
+    await page.getByRole("button", { name: /Get Prompt from Video/i }).click();
     await uploadPromise;
     await expect(page.getByText(/uploaded studio video clip/i)).toBeVisible({ timeout: 10_000 });
 
     // 5. Accept into Composer loads video mode with master prompt
-    await page.getByRole("button", { name: /Accept into Composer/i }).click();
+    await page.getByRole("button", { name: /Edit in Prompt Generator/i }).click();
     await expect(page).toHaveURL(/\/compile$/);
     await expect(page.getByRole("textbox").first()).toHaveValue(/Shot 1 \(00:00/);
   });

@@ -499,7 +499,7 @@ describe("Web Route Pages & AuthGate", () => {
         expect(screen.getByText(/Diagnostic Finding\(s\)/i)).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByRole("button", { name: /Accept into Composer/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Edit in Prompt Generator/i }));
       expect(screen.getByTestId("composer-dest")).toBeInTheDocument();
     });
 
@@ -560,14 +560,14 @@ describe("Web Route Pages & AuthGate", () => {
         expect(screen.getByAltText("sample.png")).toBeInTheDocument();
       });
 
-      fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Image/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Get Prompt from Image/i }));
 
       await waitFor(() => {
-        expect(screen.getByText(/6-Axis Visual Breakdown/i)).toBeInTheDocument();
+        expect(screen.getByText(/Style, Lighting & Camera/i)).toBeInTheDocument();
       });
       expect(screen.getAllByText(/High-detail editorial photography/i).length).toBeGreaterThan(0);
 
-      fireEvent.click(screen.getByRole("button", { name: /Accept into Composer/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Edit in Prompt Generator/i }));
       expect(screen.getByTestId("composer-dest")).toBeInTheDocument();
       expect(composerActions.getState().activeMode).toBe("image");
       expect(composerActions.getActiveDraft().rawInput).toContain(
@@ -591,28 +591,28 @@ describe("Web Route Pages & AuthGate", () => {
 
       renderRoute(<ReverseEngineerPage />, ["/"], "/");
 
-      expect(screen.getByRole("button", { name: /Reverse Engineer Video/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Get Prompt from Video/i })).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Video/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Get Prompt from Video/i }));
       expect(screen.getByRole("alert")).toHaveTextContent(/Upload an MP4, WebM, or MOV clip/i);
 
-      const urlInput = screen.getByLabelText("Public YouTube / Shorts URL");
+      const urlInput = screen.getByLabelText("YouTube URL");
       fireEvent.change(urlInput, {
         target: { value: "https://www.tiktok.com/@creator/video/123456" },
       });
-      fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Video/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Get Prompt from Video/i }));
       expect(screen.getByRole("alert")).toHaveTextContent(/Download the clip as an MP4/i);
 
       fireEvent.change(urlInput, {
         target: { value: "https://www.youtube.com/watch?v=jNQXAC9IVRw" },
       });
-      fireEvent.click(screen.getByRole("button", { name: /Reverse Engineer Video/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Get Prompt from Video/i }));
 
       await waitFor(() => {
         expect(screen.getByText(/Estimated timestamps/i)).toBeInTheDocument();
       });
 
-      expect(screen.getByText(/Continuity Bible/i)).toBeInTheDocument();
+      expect(screen.getByText(/Scene & Style Guide/i)).toBeInTheDocument();
       expect(screen.getByText(/Shot-by-Shot Storyboard/i)).toBeInTheDocument();
       expect(screen.getByText(/Master Video Prompt/i)).toBeInTheDocument();
 
@@ -623,7 +623,7 @@ describe("Web Route Pages & AuthGate", () => {
       fireEvent.click(expandShot1);
       expect(screen.getByText(/Motion & Camera/i)).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: /Accept into Composer/i }));
+      fireEvent.click(screen.getByRole("button", { name: /Edit in Prompt Generator/i }));
       expect(screen.getByTestId("composer-dest")).toBeInTheDocument();
       expect(composerActions.getState().activeMode).toBe("video");
       const rawDraft = composerActions.getActiveDraft().rawInput;
@@ -664,13 +664,13 @@ describe("Web Route Pages & AuthGate", () => {
         screen.getByText(/Match editorial rim lighting and moody cyberpunk street composition/i),
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("tab", { name: "Reverse Engineer" }));
+      fireEvent.click(screen.getByRole("tab", { name: "Video/Image to Prompt" }));
       expect(
         await screen.findByText(
           /Match editorial rim lighting and moody cyberpunk street composition/i,
         ),
       ).toBeInTheDocument();
-      expect(screen.getByAltText("Reverse Engineer visual reference")).toBeInTheDocument();
+      expect(screen.getByAltText("Uploaded visual reference")).toBeInTheDocument();
       expect(
         screen.queryByText(/Design a resilient webhook delivery pipeline/i),
       ).not.toBeInTheDocument();

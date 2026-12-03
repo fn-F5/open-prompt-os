@@ -18,10 +18,10 @@ test.describe("10 - Video 30s Trim Enforcement & Graceful Error Recovery @full",
     await page.goto("/");
     await signInViaAuthDialog(page, request, email);
 
-    const urlInput = page.getByLabel("Public YouTube / Shorts URL");
+    const urlInput = page.getByLabel("YouTube URL");
     const startInput = page.getByLabel("Start (sec)");
     const endInput = page.getByLabel("End (sec)");
-    const submitBtn = page.getByRole("button", { name: /Reverse Engineer Video/i });
+    const submitBtn = page.getByRole("button", { name: /Get Prompt from Video/i });
 
     // 1. UI allows sliding start offsets and clamps End to Start + 30s (e.g. 45 -> max 75)
     await startInput.fill("45");
@@ -88,6 +88,6 @@ test.describe("10 - Video 30s Trim Enforcement & Graceful Error Recovery @full",
     );
     await submitBtn.click();
     await retryPromise;
-    await expect(page.getByText(/Continuity Bible/i)).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Scene & Style Guide/i)).toBeVisible({ timeout: 10_000 });
   });
 });
