@@ -97,7 +97,8 @@ const REASON_COPY: Record<
 
 export function AuthDialog({ turnstileSiteKey }: { turnstileSiteKey?: string | null } = {}) {
   const { isOpen, reason, mode, intendedRoute } = useAuthDialogStore();
-  const { sendEmailCode, verifyEmailCode, signInWithGoogle, signInWithGitHub } = useAuthSession();
+  const { isAuthenticated, sendEmailCode, verifyEmailCode, signInWithGoogle, signInWithGitHub } =
+    useAuthSession();
   const navigate = useNavigate();
 
   const [email, setEmail] = React.useState("");
@@ -251,6 +252,48 @@ export function AuthDialog({ turnstileSiteKey }: { turnstileSiteKey?: string | n
       setIsSubmitting(false);
     }
   };
+
+  if (isAuthenticated && reason === "quota_limit") {
+    return (
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) closeAuthDialog();
+        }}
+        title="Daily Limit Reached"
+        description="You've used all of today's free AI runs. Upgrade to Pro to keep generating, fixing, and extracting prompts without waiting."
+        variant="glass"
+        dialogClassName="sm:max-w-[480px]"
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl p-3.5 bg-[var(--surface-2)] border border-[var(--separator-subtle)] text-xs text-[var(--text-secondary)] space-y-1.5">
+            <div className="font-semibold text-[var(--text-primary)]">What you unlock with Pro</div>
+            <ul className="list-disc pl-4 space-y-1">
+              <li>
+                Higher daily limits across Video/Image to Prompt, Generator &amp; Fix My Prompt
+              </li>
+              <li>Priority model access and saved prompt library sync</li>
+              <li>Zero-training privacy guarantee</li>
+            </ul>
+          </div>
+          <div className="flex items-center justify-end gap-2">
+            <Button variant="ghost" onClick={() => closeAuthDialog()}>
+              Maybe later
+            </Button>
+            <Button
+              variant="primary-inverse"
+              onClick={() => {
+                closeAuthDialog();
+                navigate("/pricing");
+              }}
+            >
+              Upgrade to Pro
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog

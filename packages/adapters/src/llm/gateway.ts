@@ -377,9 +377,10 @@ function formatDetailedShotBlock(shot: VideoReverseEngineerOutput["shots"][numbe
   return `Shot ${shot.shotNumber} (${shot.startTime}–${shot.endTime}${transition}): ${parts.join(" ")}`;
 }
 
-/** Guarantee multi-shot videos retain deep, un-compressed shot-by-shot detail in masterPrompt. */
+/** Guarantee multi-shot videos retain full, regeneration-ready detail in masterPrompt. */
 function ensureShotByShotMasterPrompt(
   masterPrompt: string,
+  overview: { aspectRatio: string; pacingStyle: string; durationSeconds: number },
   bible: VideoReverseEngineerOutput["continuityBible"],
   shots: VideoReverseEngineerOutput["shots"],
 ): string {
@@ -392,17 +393,32 @@ function ensureShotByShotMasterPrompt(
   const firstShotStart = shots[0]?.startTime;
   const hasStartTimestamp = !firstShotStart || masterPrompt.includes(firstShotStart);
   const hasRichDensity = wordCount >= shots.length * 65;
+  const hasAspectRatio = masterPrompt.includes(overview.aspectRatio);
+  const hasLightingOrLens = /light|palette|color|lens|mm\b|optics|depth of field|bokeh/i.test(
+    masterPrompt,
+  );
+  const hasAudioAndGuardrails =
+    /audio|sound|music|foley|sfx/i.test(masterPrompt) && /\bavoid\b/i.test(masterPrompt);
 
-  if (hasEveryShotLabel && hasStartTimestamp && hasRichDensity) {
+  if (
+    hasEveryShotLabel &&
+    hasStartTimestamp &&
+    hasRichDensity &&
+    hasAspectRatio &&
+    hasLightingOrLens &&
+    hasAudioAndGuardrails
+  ) {
     return masterPrompt;
   }
 
   // Extract the opening visual/style anchor before any brief "Shot 1" list if present.
   const openingAnchor = masterPrompt.split(/\n+\s*Shot\s*1\b/i)[0]?.trim() || masterPrompt.trim();
   const shotBlocks = shots.map(formatDetailedShotBlock);
+  const durationLabel =
+    overview.durationSeconds > 0 ? ` (~${Math.round(overview.durationSeconds)}s)` : "";
 
   return [
-    openingAnchor,
+    `${overview.aspectRatio} · ${overview.pacingStyle}${durationLabel}. ${openingAnchor}`,
     `Visual & Optical Locks: ${bible.subjectAndWardrobe} Set & Props: ${bible.environmentAndSet} Lighting & Palette: ${bible.lightingAndColorGrade} Lens & Optics: ${bible.lensAndOpticalDna}`,
     shotBlocks.join("\n\n"),
     `Audio & Soundscape: ${bible.audioAndMusicDna}`,
@@ -468,7 +484,12 @@ function parseVideoReverseEngineer(
         : shotsParsed.length === 1;
 
     const bible = bibleParsed.data;
-    const masterPrompt = ensureShotByShotMasterPrompt(rawMasterPrompt, bible, shotsParsed);
+    const masterPrompt = ensureShotByShotMasterPrompt(
+      rawMasterPrompt,
+      { aspectRatio, pacingStyle, durationSeconds },
+      bible,
+      shotsParsed,
+    );
     const draftModelId =
       input.targetGenerator === "runway"
         ? "runway-video"
