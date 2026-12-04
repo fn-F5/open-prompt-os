@@ -110,6 +110,7 @@ describe("Chrome Extension core utilities", () => {
     const manifestPath = path.resolve(import.meta.dirname, "../../public/manifest.json");
     const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
       manifest_version: number;
+      description: string;
       permissions: string[];
       host_permissions: string[];
       icons: Record<string, string>;
@@ -119,6 +120,7 @@ describe("Chrome Extension core utilities", () => {
     };
 
     expect(manifest.manifest_version).toBe(3);
+    expect(manifest.description.length).toBeLessThanOrEqual(132);
     expect(manifest.permissions).toContain("sidePanel");
     expect(manifest.permissions).toContain("contextMenus");
     expect(manifest.host_permissions).toEqual(["https://openpromptos.com/*"]);
