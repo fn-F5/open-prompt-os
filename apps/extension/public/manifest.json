@@ -3,7 +3,7 @@
   "name": "Open Prompt OS — Video/Image to Prompt & Prompt Studio",
   "short_name": "Open Prompt OS",
   "version": "1.0.0",
-  "description": "Turn any YouTube video or web image into a copy-ready AI prompt, fix broken prompts, and insert from your Library inside ChatGPT, Claude, Gemini, Veo, Sora & Runway.",
+  "description": "Turn any YouTube video or web image into a copy-ready AI prompt, fix prompts, and insert from your Library in one click.",
   "permissions": ["sidePanel", "contextMenus", "storage", "activeTab", "tabs", "cookies"],
   "host_permissions": ["https://openpromptos.com/*"],
   "icons": {
