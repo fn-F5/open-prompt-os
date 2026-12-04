@@ -131,10 +131,28 @@ export function createApp(options: AppOptions) {
       },
     );
   });
+  const allowedExtensionOrigins = new Set(
+    (process.env.CHROME_EXTENSION_IDS ?? "")
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean)
+      .map((id) => (id.startsWith("chrome-extension://") ? id : `chrome-extension://${id}`)),
+  );
+  const allowedWebOrigins = new Set(options.webOrigins);
+
   app.use(
     "*",
     cors({
-      origin: [...options.webOrigins],
+      origin: (origin) => {
+        if (!origin) return undefined;
+        if (allowedWebOrigins.has(origin)) return origin;
+        if (origin.startsWith("chrome-extension://")) {
+          if (isLocalDevOrTest || allowedExtensionOrigins.has(origin)) {
+            return origin;
+          }
+        }
+        return undefined;
+      },
       allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
       allowHeaders: [
         "content-type",
@@ -183,17 +201,17 @@ export function createApp(options: AppOptions) {
     }
     await next();
   };
-  app.use("/rpc/*", async (c, next) => {
-    return enforceLimit(c, next, clientKey(c, options.trustProxy));
-  });
-  app.use("/api/*", async (c, next) => {
-    return enforceLimit(c, next, clientKey(c, options.trustProxy));
-  });
   app.get("/api/auth/providers", (c) => {
     return c.json({
       google: Boolean(options.oauthProviders?.google),
       github: Boolean(options.oauthProviders?.github),
     });
+  });
+  app.use("/rpc/*", async (c, next) => {
+    return enforceLimit(c, next, clientKey(c, options.trustProxy));
+  });
+  app.use("/api/*", async (c, next) => {
+    return enforceLimit(c, next, clientKey(c, options.trustProxy));
   });
 
   const SignupStatusBodySchema = z.object({

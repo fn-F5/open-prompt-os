@@ -8,6 +8,8 @@ docs/internal/
 .env
 .stryker-tmp/
 reports/
+test-results/
+apps/extension/open-prompt-os-extension.zip
 apps/web/e2e/resolution-report.json
 
 # Prisma generated client

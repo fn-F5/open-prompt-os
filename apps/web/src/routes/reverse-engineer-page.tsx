@@ -361,11 +361,9 @@ export function ReverseEngineerPage({
     onError: (err) => {
       setStageMessage(null);
       if (err instanceof OrpcClientError && err.code === "QUOTA_EXCEEDED") {
-        if (!isAuthenticated) {
-          setValidationError(null);
-          openAuthDialog({ reason: "quota_limit" });
-          return;
-        }
+        setValidationError(null);
+        openAuthDialog({ reason: "quota_limit" });
+        return;
       }
       if (err instanceof DOMException && err.name === "AbortError") {
         return;
@@ -402,11 +400,9 @@ export function ReverseEngineerPage({
     },
     onError: (err) => {
       if (err instanceof OrpcClientError && err.code === "QUOTA_EXCEEDED") {
-        if (!isAuthenticated) {
-          setValidationError(null);
-          openAuthDialog({ reason: "quota_limit" });
-          return;
-        }
+        setValidationError(null);
+        openAuthDialog({ reason: "quota_limit" });
+        return;
       }
       setValidationError(err instanceof Error ? err.message : "Failed to reverse engineer image.");
     },
@@ -991,8 +987,8 @@ export function ReverseEngineerPage({
               onChange={(e) => setFocusNotes(e.target.value)}
               placeholder={
                 activeMediaKind === "image"
-                  ? "e.g. Keep the lighting, swap subject to a red sports car"
-                  : "e.g. Swap the subject, change lighting, or adjust mood"
+                  ? "e.g. Make the cat pink, change lighting to sunset"
+                  : "e.g. Make the cat pink, change background to Tokyo at night"
               }
               className="w-full rounded-lg px-2.5 py-2 text-xs sm:text-sm bg-[var(--surface-2)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--separator-subtle)] focus-ring"
             />
