@@ -13,19 +13,43 @@ test.describe("07 - Quota Enforcement & PostgreSQL RLS Tenant Isolation @full", 
     await cleanupUser(request, emailB);
   });
 
-  test("gates unauthenticated reverse_engineer behind sign-in and isolates private libraries across spaces via RLS", async ({
+  test("enforces 2 shared free guest tries across pages before quota sign-in and isolates private libraries across spaces via RLS", async ({
     browser,
     page,
     request,
   }) => {
-    // 1. Unauthenticated Reverse Engineer prompts the user to sign in via AuthDialog
+    // 1. Guest consumes 2 shared free tries on /compile, then try #3 on / (Video to Prompt) hits QUOTA_EXCEEDED -> AuthDialog
+    await page.goto("/compile");
+    const rawInput = page.getByRole("textbox").first();
+    const compileBtn = page.getByRole("button", { name: "Compile structured prompt" });
+    await rawInput.fill("Draft a deployment checklist for a multi-region Postgres rollout");
+
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const streamOk = page.waitForResponse(
+        (res) => res.url().includes("/api/prompts/compose/stream") && res.status() === 200,
+      );
+      await compileBtn.click();
+      await streamOk;
+      await expect(page.getByRole("button", { name: /Save to Library/i })).toBeVisible({
+        timeout: 10_000,
+      });
+    }
+
     await page.goto("/");
     await page.getByLabel("YouTube URL").fill("https://www.youtube.com/watch?v=jNQXAC9IVRw");
 
+    const quotaExceeded = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/prompts/reverse-engineer-video/stream") && res.status() === 403,
+    );
     await page.getByRole("button", { name: /Get Prompt from Video/i }).click();
-    await expect(page.getByRole("dialog")).toContainText(/Sign in to continue/i, {
-      timeout: 10_000,
-    });
+    await quotaExceeded;
+    await expect(page.getByRole("dialog")).toContainText(
+      /Daily Limit Reached|Continue with a Free Workspace/i,
+      {
+        timeout: 10_000,
+      },
+    );
 
     // 2. RLS Tenant Isolation: Space A saves a secret prompt; Space B cannot see it
     await resetQuota(request);
