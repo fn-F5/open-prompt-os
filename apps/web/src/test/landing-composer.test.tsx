@@ -262,7 +262,7 @@ describe("Open Prompt OS Landing Page & Frontend Plan Verification", () => {
       expect(screen.getByTestId("anonymous-marketing-content")).toBeInTheDocument();
       expect(screen.getAllByText(/We never train on your prompts/i).length).toBeGreaterThan(0);
 
-      // Navigate to Prompt Generator (/compile), type a prompt and click compile while anonymous -> opens sign-in dialog
+      // Navigate to Prompt Generator (/compile), type a prompt and compile while anonymous -> succeeds within 2 free guest tries
       const firstPromptGeneratorLink = screen.getAllByRole("link", {
         name: /^Prompt Generator$/i,
       })[0];
@@ -276,9 +276,8 @@ describe("Open Prompt OS Landing Page & Frontend Plan Verification", () => {
       const compileBtn = screen.getByRole("button", { name: /Compile structured prompt/i });
       fireEvent.click(compileBtn);
 
-      expect(getAuthDialogState().isOpen).toBe(true);
-      expect(getAuthDialogState().reason).toBe("action_required");
-      expect(screen.queryByLabelText(/Compiled prompt output/i)).toBeNull();
+      expect(getAuthDialogState().isOpen).toBe(false);
+      expect(await screen.findByLabelText(/Compiled prompt output/i)).toBeInTheDocument();
 
       // Return to home (/) so anonymous marketing content is mounted, then authenticate in-place
       const reverseEngineerLink = screen.getAllByRole("link", {

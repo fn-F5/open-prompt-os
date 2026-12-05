@@ -89,18 +89,6 @@ export function registerVideoReverseEngineerStream(
       rpcProcedure: "prompts.reverseEngineerVideoStream",
     });
 
-    if (!actor.userId || !actor.spaceId) {
-      return c.json(
-        {
-          error: {
-            code: "UNAUTHORIZED",
-            message: "Please sign in to reverse-engineer videos.",
-          },
-        },
-        401,
-      );
-    }
-
     const limits = await resolveActorLimits(actor);
     const contentType = c.req.header("content-type")?.toLowerCase() ?? "";
 

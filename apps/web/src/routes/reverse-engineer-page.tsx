@@ -20,6 +20,7 @@ import {
   Film,
   ImagePlus,
   Link2,
+  Share2,
   ShieldCheck,
   Sparkles,
   Square,
@@ -264,12 +265,22 @@ export function ReverseEngineerPage({
       if (dragLeaveTimerRef.current !== null) {
         window.clearTimeout(dragLeaveTimerRef.current);
       }
+      if (impactTimerRef.current !== null) {
+        window.clearTimeout(impactTimerRef.current);
+      }
     };
   }, []);
 
+  const impactTimerRef = React.useRef<number | null>(null);
   const triggerImpactFrame = () => {
     setImpactPulse(true);
-    window.setTimeout(() => setImpactPulse(false), 320);
+    if (impactTimerRef.current !== null) {
+      window.clearTimeout(impactTimerRef.current);
+    }
+    impactTimerRef.current = window.setTimeout(() => {
+      impactTimerRef.current = null;
+      setImpactPulse(false);
+    }, 320);
   };
 
   const videoMutation = useMutation({
@@ -335,7 +346,7 @@ export function ReverseEngineerPage({
         trimStartSec: start,
       };
     },
-    onSuccess: async ({ reqSeq, output, uploadedFile, trimStartSec }) => {
+    onSuccess: ({ reqSeq, output, uploadedFile, trimStartSec }) => {
       if (reqSeq !== requestSeqRef.current) return;
       setStageMessage(null);
       setImageResult(null);
@@ -352,10 +363,11 @@ export function ReverseEngineerPage({
           trimStartSec > 0 && maxRaw < trimStartSec
             ? rawTimestamps.map((t) => t + trimStartSec)
             : rawTimestamps;
-        const thumbs = await extractShotThumbnails(uploadedFile, timestamps);
-        if (reqSeq === requestSeqRef.current) {
-          setShotThumbnails(thumbs);
-        }
+        void extractShotThumbnails(uploadedFile, timestamps).then((thumbs) => {
+          if (reqSeq === requestSeqRef.current) {
+            setShotThumbnails(thumbs);
+          }
+        });
       }
     },
     onError: (err) => {
@@ -532,8 +544,6 @@ export function ReverseEngineerPage({
   };
 
   const handleRun = () => {
-    if (!requireAuth()) return;
-
     if (activeMediaKind === "image") {
       if (!selectedImage) {
         setValidationError("Upload a reference image first.");
@@ -610,7 +620,6 @@ export function ReverseEngineerPage({
   };
 
   const handleRemix = (subjectOverride?: string) => {
-    if (!requireAuth()) return;
     const targetSubject = (subjectOverride ?? remixSubject).trim();
     if (!targetSubject) {
       setValidationError("Describe the subject or setting you want to swap in.");
@@ -622,6 +631,56 @@ export function ReverseEngineerPage({
     setValidationError(null);
     setStageMessage("Remixing cinematography with your new subject...");
     videoMutation.mutate(nextNotes);
+  };
+
+  const sharePromptMutation = useMutation({
+    mutationFn: async (params: {
+      title: string;
+      rawInput: string;
+      compiledPrompt: string;
+      mode: "image" | "video";
+      modelId: string;
+    }) => {
+      const saved = await orpcClient.prompts.save({
+        title: params.title.slice(0, 120),
+        rawInput: params.rawInput.slice(0, 8000),
+        compiledPrompt: params.compiledPrompt.slice(0, 16000),
+        mode: params.mode,
+        framework: "costar",
+        modelId: params.modelId,
+        category: "Video/Image to Prompt",
+        tags: [params.mode, "shared"],
+      });
+      return orpcClient.prompts.share({ id: saved.id });
+    },
+    onSuccess: async (res) => {
+      await copyTextToClipboard(res.shareUrl);
+      qc.invalidateQueries({ queryKey: queryKeys.prompts.all });
+      toast({
+        title: "Share link copied!",
+        description: "Anyone with this link can view the prompt and try Open Prompt OS.",
+      });
+    },
+    onError: (err) => {
+      toast({
+        title: "Could not create share link",
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
+    },
+  });
+
+  const handleShareResult = (params: {
+    title: string;
+    rawInput: string;
+    compiledPrompt: string;
+    mode: "image" | "video";
+    modelId: string;
+  }) => {
+    if (!isAuthenticated) {
+      openAuthDialog({ reason: "save_prompt" });
+      return;
+    }
+    sharePromptMutation.mutate(params);
   };
 
   const handleCopy = async (key: string, text: string, label = "Copied to clipboard") => {
@@ -1411,6 +1470,25 @@ export function ReverseEngineerPage({
                   <Button
                     variant="secondary"
                     size="sm"
+                    disabled={sharePromptMutation.isPending}
+                    onClick={() =>
+                      handleShareResult({
+                        title: `Video Prompt (${videoResult.overview.aspectRatio})`,
+                        rawInput:
+                          youtubeUrl.trim() || selectedVideo?.file.name || "Reference video",
+                        compiledPrompt: activeExportPrompt,
+                        mode: "video",
+                        modelId: videoResult.modelId || "google-video",
+                      })
+                    }
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>{sharePromptMutation.isPending ? "Sharing..." : "Share Link"}</span>
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       composerActions.applyTemplateDraft(videoResult.suggestedDraft);
                       toast({
@@ -1479,6 +1557,24 @@ export function ReverseEngineerPage({
                   >
                     <Copy className="w-3.5 h-3.5" />
                     <span>Copy Prompt</span>
+                  </Button>
+
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={sharePromptMutation.isPending}
+                    onClick={() =>
+                      handleShareResult({
+                        title: "Image to Prompt",
+                        rawInput: focusNotes.trim() || selectedImage?.name || "Reference image",
+                        compiledPrompt: imageResult.reconstructedPrompt,
+                        mode: imageTargetMode,
+                        modelId: imageResult.modelId || "imagen-3",
+                      })
+                    }
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>{sharePromptMutation.isPending ? "Sharing..." : "Share Link"}</span>
                   </Button>
 
                   <Button

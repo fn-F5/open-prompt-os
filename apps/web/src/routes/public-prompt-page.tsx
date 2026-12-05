@@ -101,6 +101,26 @@ export function PublicPromptPage() {
           <ExternalLink className="w-3 h-3" />
         </Button>
       </div>
+
+      <div className="mt-4 pt-5 border-t border-[var(--separator-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl p-4 bg-[var(--surface-2)]">
+        <div className="space-y-0.5">
+          <div className="text-sm font-semibold text-[var(--text-primary)]">
+            Extract a prompt from your own YouTube clip or image
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Try Video/Image to Prompt free — no sign-up required for your first 2 runs.
+          </p>
+        </div>
+        <Button
+          variant="primary-inverse"
+          size="sm"
+          onClick={() => navigate("/")}
+          className="shrink-0"
+        >
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>Try Free Now</span>
+        </Button>
+      </div>
     </article>
   );
 }

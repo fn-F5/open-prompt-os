@@ -417,4 +417,65 @@ test.describe("Open Prompt OS Chrome Extension — Full Side Panel E2E", () => {
     await expect(page.getByRole("button", { name: "Upgrade to Pro" })).toBeVisible();
     await expect(page.getByText(/Request failed \(403\)/i)).toHaveCount(0);
   });
+
+  test("allows a signed-out guest to run Image to Prompt for free without upfront sign-in", async ({
+    page,
+  }) => {
+    await page.route("https://openpromptos.com/**", async (route) => {
+      const url = route.request().url();
+      if (url.endsWith("/api/auth/get-session")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ user: null }),
+        });
+        return;
+      }
+      if (url.endsWith("/rpc/prompts/reverseEngineer")) {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            json: {
+              reconstructedPrompt: "Guest free try prompt: sunlit golden retriever portrait.",
+              detectedVariables: [],
+              breakdown: {
+                subject: "Golden retriever",
+                styleAndMedium: "Natural light photography",
+                lightingAndColor: "Warm sunlight",
+                cameraAndComposition: "50mm f/2",
+                moodAndAtmosphere: "Joyful",
+                negativePrompt: "No blur",
+              },
+              providerId: "gemini",
+              modelId: "gemini-2.5-flash",
+              latencyMs: 420,
+              requestId: "req_guest_try_1",
+            },
+          }),
+        });
+        return;
+      }
+      await route.fulfill({ status: 401, contentType: "application/json", body: "{}" });
+    });
+
+    await page.goto(`${baseUrl}/sidepanel.html`);
+    await expect(page.getByText(/Guest mode · Zero training/i)).toBeVisible();
+
+    await page.getByRole("button", { name: "Image" }).click();
+    const tinyPng = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "dog.png",
+      mimeType: "image/png",
+      buffer: tinyPng,
+    });
+    await page.getByRole("button", { name: "Get Prompt from Image" }).click();
+
+    await expect(
+      page.getByText(/Guest free try prompt: sunlit golden retriever portrait/i),
+    ).toBeVisible();
+  });
 });

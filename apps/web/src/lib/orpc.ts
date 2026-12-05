@@ -255,8 +255,24 @@ const CURATED_TEMPLATES: readonly PromptTemplate[] = DEFAULT_CURATED_TEMPLATES;
 
 // In-memory idempotency and library state for standalone execution
 const importedInteractionIds = new Map<string, string>();
-let guestRemainingQuota = 5;
-const GUEST_DAILY_LIMIT = 5;
+let guestRemainingQuota = 2;
+const GUEST_DAILY_LIMIT = 2;
+
+function consumeLocalGuestQuota(requestId: string): number {
+  const session = authClient.getSession();
+  if (session.isAuthenticated) {
+    return 10;
+  }
+  if (guestRemainingQuota <= 0) {
+    throw new OrpcClientError(
+      "QUOTA_EXCEEDED",
+      "Daily guest prompt limit reached. Sign in to unlock more daily prompts.",
+      requestId,
+    );
+  }
+  guestRemainingQuota = Math.max(0, guestRemainingQuota - 1);
+  return guestRemainingQuota;
+}
 
 let savedPromptsStore: SavedPromptItem[] = [
   {
@@ -366,7 +382,7 @@ let signupReferralStore: {
 
 export function resetOrpcTestState(): void {
   importedInteractionIds.clear();
-  guestRemainingQuota = 5;
+  guestRemainingQuota = GUEST_DAILY_LIMIT;
   generationsStore = [...SEED_GENERATIONS];
   onboardingPrefsStore = {
     dismissedHotspots: {},
@@ -743,6 +759,7 @@ export const orpcClient = {
       if (remoteApiUrl() !== undefined) {
         return postRpc<RefinePromptOutput>("/rpc/prompts/refine", input, undefined, headers);
       }
+      consumeLocalGuestQuota(headers["x-request-id"]);
       const res = diagnoseAndRefinePrompt(input);
       generationsStore = [
         {
@@ -811,6 +828,7 @@ export const orpcClient = {
           headers,
         );
       }
+      const remainingRuns = consumeLocalGuestQuota(headers["x-request-id"]);
       const res = synthesizeReverseEngineeredPrompt(input);
       const offlinePreview =
         input.previewImageDataUrl ??
@@ -836,7 +854,7 @@ export const orpcClient = {
       ];
       return {
         ...res,
-        remainingDailyRuns: 2,
+        remainingDailyRuns: remainingRuns,
         requestId: headers["x-request-id"],
       };
     },
@@ -967,6 +985,7 @@ export const orpcClient = {
         return done;
       }
 
+      const remainingRuns = consumeLocalGuestQuota(headers["x-request-id"]);
       options?.onStage?.("preparing", "Preparing video clip for multimodal inspection...");
       options?.onStage?.("analyzing", "Analyzing frames, camera motion, and audio...");
       options?.onStage?.(
@@ -1042,7 +1061,7 @@ export const orpcClient = {
         providerId: "gemini",
         modelId: "gemini-3.6-flash",
         latencyMs: 120,
-        remainingDailyRuns: 2,
+        remainingDailyRuns: remainingRuns,
         requestId: headers["x-request-id"],
       };
       return output;

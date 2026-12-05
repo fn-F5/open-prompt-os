@@ -252,8 +252,9 @@ describe("API Routes & Database Integration", () => {
       };
       expect(json.plan).toBe("free");
       expect(json.status).toBe("active");
-      expect(json.dailyLimit).toBe(0);
-      expect(json.remainingDailyPrompts).toBe(0);
+      expect(json.dailyLimit).toBe(2);
+      expect(json.remainingDailyPrompts).toBeLessThanOrEqual(2);
+      expect(json.remainingDailyPrompts).toBeGreaterThanOrEqual(0);
       expect(new Date(json.resetAt).getTime()).toBeGreaterThan(Date.now());
     });
 
@@ -474,11 +475,12 @@ describe("API Routes & Database Integration", () => {
       }
     });
 
-    it("rejects unauthenticated AI RPC calls (compose, refine, reverseEngineer) with UNAUTHORIZED", async () => {
+    it("enforces a shared 2-run daily guest limit across compose, refine, and reverseEngineer before QUOTA_EXCEEDED", async () => {
       const guestKey = `anon_guest_${Date.now()}`;
       const { hashClientKey } = await import("./auth/session-resolver.js");
       const hashedGuestKey = hashClientKey(guestKey);
 
+      // Try #1: compose succeeds
       const composeRes = await app.request("http://localhost/rpc/prompts/compose", {
         method: "POST",
         headers: {
@@ -499,9 +501,9 @@ describe("API Routes & Database Integration", () => {
           },
         }),
       });
-      expect(composeRes.status).toBe(401);
-      expect(await composeRes.text()).toContain("UNAUTHORIZED");
+      expect(composeRes.status).toBe(200);
 
+      // Try #2: refine succeeds (shares the same 2-run guest pool)
       const refineRes = await app.request("http://localhost/rpc/prompts/refine", {
         method: "POST",
         headers: {
@@ -515,10 +517,10 @@ describe("API Routes & Database Integration", () => {
           },
         }),
       });
-      expect(refineRes.status).toBe(401);
-      expect(await refineRes.text()).toContain("UNAUTHORIZED");
+      expect(refineRes.status).toBe(200);
 
-      const reverseRes = await app.request("http://localhost/rpc/prompts/reverseEngineer", {
+      // Try #3: reverseEngineer hits QUOTA_EXCEEDED because the shared 2-run pool is exhausted
+      const thirdRes = await app.request("http://localhost/rpc/prompts/reverseEngineer", {
         method: "POST",
         headers: {
           "content-type": "application/json",
@@ -532,18 +534,18 @@ describe("API Routes & Database Integration", () => {
           },
         }),
       });
-      expect(reverseRes.status).toBe(401);
-      expect(await reverseRes.text()).toContain("UNAUTHORIZED");
+      expect(thirdRes.status).toBe(403);
+      expect(await thirdRes.text()).toContain("QUOTA_EXCEEDED");
 
       const guestGens = await runAsSystem((tx) =>
         tx.promptGeneration.findMany({
           where: { clientKey: hashedGuestKey },
         }),
       );
-      expect(guestGens).toHaveLength(0);
+      expect(guestGens).toHaveLength(2);
     });
 
-    it("rejects unauthenticated stream endpoints with 401 and grants full daily limit after signing in", async () => {
+    it("allows unauthenticated stream endpoints within the 2-run guest cap and grants full daily limit after signing in", async () => {
       const guestKey = `carry_guest_${Date.now()}`;
       const { hashClientKey } = await import("./auth/session-resolver.js");
       const hashedGuestKey = hashClientKey(guestKey);
@@ -551,7 +553,7 @@ describe("API Routes & Database Integration", () => {
       const authUserId = `usr_auth_flow_${Date.now()}`;
 
       try {
-        // 1. Unauthenticated SSE streams return 401 UNAUTHORIZED
+        // 1. Unauthenticated SSE compose stream succeeds within the 2-run guest cap
         const composeStreamRes = await app.request("http://localhost/api/prompts/compose/stream", {
           method: "POST",
           headers: {
@@ -570,11 +572,10 @@ describe("API Routes & Database Integration", () => {
             },
           }),
         });
-        expect(composeStreamRes.status).toBe(401);
-        expect(await composeStreamRes.json()).toMatchObject({
-          error: { code: "UNAUTHORIZED" },
-        });
+        expect(composeStreamRes.status).toBe(200);
+        expect(composeStreamRes.headers.get("content-type")).toContain("text/event-stream");
 
+        // Video reverse engineer stream allows 2 free guest tries before QUOTA_EXCEEDED
         const videoStreamRes = await app.request(
           "http://localhost/api/prompts/reverse-engineer-video/stream",
           {
@@ -591,10 +592,8 @@ describe("API Routes & Database Integration", () => {
             }),
           },
         );
-        expect(videoStreamRes.status).toBe(401);
-        expect(await videoStreamRes.json()).toMatchObject({
-          error: { code: "UNAUTHORIZED" },
-        });
+        expect(videoStreamRes.status).toBe(200);
+        expect(videoStreamRes.headers.get("content-type")).toContain("text/event-stream");
 
         // 2. After signing in, billing status grants full 10/10 daily limit
         const postLoginStatusRes = await app.request("http://localhost/rpc/billing/status", {
@@ -612,9 +611,10 @@ describe("API Routes & Database Integration", () => {
           json: { remainingDailyPrompts: number; dailyLimit: number };
         };
         expect(postLoginStatus.dailyLimit).toBe(10);
-        expect(postLoginStatus.remainingDailyPrompts).toBe(10);
+        // 1 guest composeStream run carries over from the same clientKey -> 9/10 remaining
+        expect(postLoginStatus.remainingDailyPrompts).toBe(9);
 
-        // 3. Compile while signed in -> 9/10 remaining
+        // 3. Compile while signed in -> 8/10 remaining
         const authComposeRes = await app.request("http://localhost/rpc/prompts/compose", {
           method: "POST",
           headers: {
@@ -641,7 +641,7 @@ describe("API Routes & Database Integration", () => {
         const { json: authComposeJson } = (await authComposeRes.json()) as {
           json: { remainingDailyPrompts: number };
         };
-        expect(authComposeJson.remainingDailyPrompts).toBe(9);
+        expect(authComposeJson.remainingDailyPrompts).toBe(8);
       } finally {
         await runAsSystem(async (tx) => {
           await tx.promptGeneration.deleteMany({

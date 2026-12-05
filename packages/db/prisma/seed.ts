@@ -10,7 +10,7 @@ const PLAN_LIMITS: Array<{
   {
     plan: "free",
     isGuest: true,
-    limits: { compose: 10, refine: 10, autopsy: 10, reverse_engineer: 10 },
+    limits: { compose: 2, refine: 2, autopsy: 2, reverse_engineer: 2 },
   },
   {
     plan: "free",

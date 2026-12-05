@@ -72,7 +72,14 @@ describe("Compose SSE Stream invariants", () => {
     },
   };
 
-  it("returns 401 UNAUTHORIZED when unauthenticated before reserving quota", async () => {
+  it("reserves guest quota when unauthenticated and returns 403 QUOTA_EXCEEDED when exhausted", async () => {
+    mockReserveQuota.mockResolvedValueOnce({
+      allowed: false,
+      reserved: false,
+      remainingDaily: 0,
+      dailyLimit: 2,
+      currentUsage: 2,
+    });
     const composeStream = vi.fn();
     const app = createBaseApp();
     registerComposeStream(app, {
@@ -87,11 +94,11 @@ describe("Compose SSE Stream invariants", () => {
       body: JSON.stringify(validPayload),
     });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({
-      error: { code: "UNAUTHORIZED" },
+      code: "QUOTA_EXCEEDED",
     });
-    expect(mockReserveQuota).not.toHaveBeenCalled();
+    expect(mockReserveQuota).toHaveBeenCalledTimes(1);
     expect(composeStream).not.toHaveBeenCalled();
   });
 
@@ -236,8 +243,15 @@ describe("Video Reverse Engineer SSE Stream invariants (30s cap & validation)", 
     mockRecordPromptGeneration.mockResolvedValue(undefined);
   });
 
-  it("returns 401 UNAUTHORIZED when unauthenticated before reserving quota", async () => {
+  it("allows unauthenticated guests within their free quota and returns 403 QUOTA_EXCEEDED when exhausted", async () => {
     const reverseEngineerVideo = vi.fn();
+    mockReserveQuota.mockResolvedValueOnce({
+      allowed: false,
+      remainingDaily: 0,
+      dailyLimit: 2,
+      currentUsage: 2,
+      reserved: false,
+    });
     const app = createBaseApp();
     registerVideoReverseEngineerStream(app, {
       orchestrator: createStubOrchestrator({ reverseEngineerVideo }),
@@ -255,11 +269,11 @@ describe("Video Reverse Engineer SSE Stream invariants (30s cap & validation)", 
       }),
     });
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(403);
     expect(await res.json()).toMatchObject({
-      error: { code: "UNAUTHORIZED" },
+      code: "QUOTA_EXCEEDED",
     });
-    expect(mockReserveQuota).not.toHaveBeenCalled();
+    expect(mockReserveQuota).toHaveBeenCalledTimes(1);
     expect(reverseEngineerVideo).not.toHaveBeenCalled();
   });
 
