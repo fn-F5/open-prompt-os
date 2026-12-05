@@ -88,7 +88,9 @@ export async function extractShotThumbnails(
   } finally {
     video.removeAttribute("src");
     video.load();
-    URL.revokeObjectURL(objectUrl);
+    if (typeof URL.revokeObjectURL === "function") {
+      URL.revokeObjectURL(objectUrl);
+    }
   }
 
   return results;

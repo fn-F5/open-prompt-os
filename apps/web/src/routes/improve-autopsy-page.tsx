@@ -216,7 +216,6 @@ export function ImproveAutopsyPage() {
   });
 
   const handleRun = () => {
-    if (!requireAuth()) return;
     if (!originalPrompt.trim()) {
       setValidationError("Enter the original prompt to analyze.");
       return;

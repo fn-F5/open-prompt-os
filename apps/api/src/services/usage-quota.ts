@@ -33,10 +33,10 @@ const DEFAULT_LIMITS: Record<PlanTier, Record<UsageAction, number>> = {
 };
 
 const GUEST_DEFAULT_LIMITS: Record<UsageAction, number> = {
-  compose: 10,
-  refine: 10,
-  autopsy: 10,
-  reverse_engineer: 10,
+  compose: 2,
+  refine: 2,
+  autopsy: 2,
+  reverse_engineer: 2,
 };
 
 const DEFAULT_GLOBAL_GUEST_DAILY_LIMIT = 500;
@@ -140,10 +140,12 @@ export async function checkQuota(
           },
         },
       });
-      return (
-        limitRow?.dailyLimit ??
-        (isGuest ? GUEST_DEFAULT_LIMITS[targetAction] : DEFAULT_LIMITS[plan][targetAction])
-      );
+      return isGuest
+        ? Math.min(
+            limitRow?.dailyLimit ?? GUEST_DEFAULT_LIMITS[targetAction],
+            GUEST_DEFAULT_LIMITS[targetAction],
+          )
+        : (limitRow?.dailyLimit ?? DEFAULT_LIMITS[plan][targetAction]);
     } catch (error) {
       logger.error("Quota plan limit lookup failed; using default limit", {
         event: "quota.limit_lookup_failed",
@@ -259,10 +261,12 @@ export async function reserveQuota(
           },
         },
       });
-      return (
-        limitRow?.dailyLimit ??
-        (isGuest ? GUEST_DEFAULT_LIMITS[targetAction] : DEFAULT_LIMITS[plan][targetAction])
-      );
+      return isGuest
+        ? Math.min(
+            limitRow?.dailyLimit ?? GUEST_DEFAULT_LIMITS[targetAction],
+            GUEST_DEFAULT_LIMITS[targetAction],
+          )
+        : (limitRow?.dailyLimit ?? DEFAULT_LIMITS[plan][targetAction]);
     } catch (error) {
       logger.error("Quota plan limit lookup failed; using default limit", {
         event: "quota.limit_lookup_failed",
@@ -644,11 +648,12 @@ export async function recordPromptGeneration(
  */
 export async function getBillingStatus(actor: ResolvedActor): Promise<BillingStatus> {
   if (!actor.spaceId) {
+    const quota = await checkQuota(actor, "compose");
     return {
       plan: "free",
       status: "active",
-      remainingDailyPrompts: 0,
-      dailyLimit: 0,
+      remainingDailyPrompts: quota.remainingDaily,
+      dailyLimit: quota.dailyLimit,
       resetAt: getTomorrowUtcMidnight().toISOString(),
       seats: 1,
       currentPeriodEnd: null,

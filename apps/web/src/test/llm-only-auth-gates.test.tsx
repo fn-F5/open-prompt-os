@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type * as React from "react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -58,7 +58,7 @@ describe("LLM-only auth gates", () => {
     }
   });
 
-  it("allows image selection and drop without auth, but gates Reverse Engineer Image", async () => {
+  it("allows image selection, drop, and free guest extraction without upfront auth", async () => {
     renderRoute(<ReverseEngineerPage />, ["/"], "/");
 
     const fileInput = screen.getByLabelText<HTMLInputElement>("Upload reference media");
@@ -90,14 +90,20 @@ describe("LLM-only auth gates", () => {
     expect(await screen.findByAltText("sample.png")).toBeInTheDocument();
     expect(getAuthDialogState().isOpen).toBe(false);
 
+    // Guests get 2 free tries on Video/Image to Prompt without an upfront sign-in wall
     fireEvent.click(screen.getByRole("button", { name: "Get Prompt from Image" }));
+    expect(getAuthDialogState().isOpen).toBe(false);
+    expect(await screen.findByText(/Reconstructed Prompt/i)).toBeInTheDocument();
+
+    // Sharing a generated prompt prompts sign-in to save & publish the link
+    fireEvent.click(screen.getByRole("button", { name: /Share Link/i }));
     expect(getAuthDialogState()).toMatchObject({
       isOpen: true,
-      reason: "action_required",
+      reason: "save_prompt",
     });
   });
 
-  it("allows video selection and drop without auth, but gates Reverse Engineer Video", async () => {
+  it("allows video selection, drop, and free guest extraction without upfront auth", async () => {
     const createObjectUrlMock = vi.fn(() => "blob:mock-video-url");
     const revokeObjectUrlMock = vi.fn();
     Object.defineProperty(URL, "createObjectURL", {
@@ -143,14 +149,20 @@ describe("LLM-only auth gates", () => {
     expect(await screen.findByText("clip.mp4")).toBeInTheDocument();
     expect(getAuthDialogState().isOpen).toBe(false);
 
+    // Guests can run Video to Prompt without hitting an upfront sign-in wall
     fireEvent.click(screen.getByRole("button", { name: "Get Prompt from Video" }));
+    expect(getAuthDialogState().isOpen).toBe(false);
+    expect(await screen.findByText(/Master Video Prompt/i)).toBeInTheDocument();
+
+    // Sharing a generated video prompt prompts sign-in to save & publish the link
+    fireEvent.click(screen.getByRole("button", { name: /Share Link/i }));
     expect(getAuthDialogState()).toMatchObject({
       isOpen: true,
-      reason: "action_required",
+      reason: "save_prompt",
     });
   });
 
-  it("allows Improve presets and Autopsy symptom toggles without auth, but gates Optimize Prompt and Run Autopsy", () => {
+  it("allows 2 shared free guest tries across Optimize Prompt and Prompt Autopsy, then opens quota_limit sign-in on try #3", async () => {
     renderRoute(<ImproveAutopsyPage />, ["/improve"], "/improve");
 
     fireEvent.click(screen.getByRole("button", { name: "Generic Cold Outreach" }));
@@ -159,25 +171,32 @@ describe("LLM-only auth gates", () => {
       "Write a cold email to a VP of Engineering pitching our DevOps monitoring tool and ask for a 15 minute call.",
     );
 
+    // Try #1: Optimize Prompt succeeds without upfront sign-in
     fireEvent.click(screen.getByRole("button", { name: "Optimize Prompt" }));
-    expect(getAuthDialogState()).toMatchObject({
-      isOpen: true,
-      reason: "action_required",
-    });
-
-    closeAuthDialog();
     expect(getAuthDialogState().isOpen).toBe(false);
+    expect(await screen.findByLabelText(/Prompt health score change/i)).toBeInTheDocument();
 
+    // Try #2: Prompt Autopsy succeeds without upfront sign-in
     fireEvent.click(screen.getByRole("tab", { name: "Prompt Autopsy" }));
     const symptomButton = screen.getByRole("button", { name: "Hallucinated facts" });
     fireEvent.click(symptomButton);
     expect(symptomButton).toHaveAttribute("aria-pressed", "true");
-    expect(getAuthDialogState().isOpen).toBe(false);
-
+    fireEvent.change(screen.getByLabelText(/Failed or Hallucinated Model Output/i), {
+      target: { value: "The model invented fake pricing tiers and ignored the word count." },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Run Autopsy" }));
-    expect(getAuthDialogState()).toMatchObject({
-      isOpen: true,
-      reason: "action_required",
+    expect(getAuthDialogState().isOpen).toBe(false);
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Run Autopsy" })).not.toBeDisabled();
+    });
+
+    // Try #3: Exhausted 2-run shared guest quota -> opens quota_limit sign-in dialog
+    fireEvent.click(screen.getByRole("button", { name: "Run Autopsy" }));
+    await waitFor(() => {
+      expect(getAuthDialogState()).toMatchObject({
+        isOpen: true,
+        reason: "quota_limit",
+      });
     });
   });
 

@@ -4,7 +4,6 @@ import { Badge, Button, Tabs, Textarea } from "@open-prompt-os/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, CornerDownLeft, SlidersHorizontal, Square, Wand2 } from "lucide-react";
 import * as React from "react";
-import { useLocation } from "react-router";
 import { useAuthSession } from "../../hooks/use-auth-session.js";
 import {
   shouldSubmitOnEnter,
@@ -14,7 +13,6 @@ import { useReducedEffects } from "../../hooks/use-reduced-effects.js";
 import { useTypingPlaceholder } from "../../hooks/use-typing-placeholder.js";
 import { orpcClient } from "../../lib/orpc.js";
 import { queryKeys } from "../../lib/query-client.js";
-import { openAuthDialog } from "../../state/auth-dialog-store.js";
 import { composerActions, useComposerStore } from "../../state/composer-store.js";
 import { PulseHotspot } from "../onboarding/pulse-hotspot.js";
 import { AdvancedControls } from "./advanced-controls.js";
@@ -106,17 +104,8 @@ export function PromptComposer({
   onStopGeneration,
   onTypingChange,
 }: PromptComposerProps) {
-  const location = useLocation();
   const { isAuthenticated } = useAuthSession();
   const { activeMode, activeDraft, isAdvancedOpen } = useComposerStore();
-
-  const requireAuth = () => {
-    if (!isAuthenticated) {
-      openAuthDialog({ reason: "action_required", intendedRoute: location.pathname });
-      return false;
-    }
-    return true;
-  };
 
   const [validationError, setValidationError] = React.useState<string | null>(null);
   const [isTextareaFocused, setIsTextareaFocused] = React.useState(false);
@@ -153,7 +142,6 @@ export function PromptComposer({
   );
 
   const validateAndSubmit = () => {
-    if (!requireAuth()) return;
     const trimmed = activeDraft.rawInput.trim();
     if (!trimmed) {
       setValidationError("Enter a prompt idea or instruction before compiling.");

@@ -197,12 +197,6 @@ export function App() {
 
   const executeVideoExtraction = React.useCallback(
     async (override?: { url: string; start: number; end: number }) => {
-      if (!user) {
-        setAuthPromptReason("signin");
-        setMediaError(null);
-        return;
-      }
-
       const urlToRun = (override?.url ?? youtubeUrl).trim();
       const parsed = parseYouTubeUrl(urlToRun);
       if (!parsed) {
@@ -250,7 +244,7 @@ export function App() {
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
         if (err instanceof ExtensionApiError && err.code === "QUOTA_EXCEEDED") {
-          setAuthPromptReason("quota");
+          setAuthPromptReason(user ? "quota" : "signin");
           setMediaError(null);
         } else if (
           err instanceof ExtensionApiError &&
@@ -266,16 +260,11 @@ export function App() {
         setMediaStage(null);
       }
     },
-    [user, youtubeUrl, startSec, endSec, targetGenerator, focusNotes, refreshAuthAndQuota],
+    [youtubeUrl, startSec, endSec, targetGenerator, focusNotes, refreshAuthAndQuota, user],
   );
 
   const executeImageExtraction = React.useCallback(
     async (override?: { dataUrl: string; mimeType: "image/png" | "image/jpeg" | "image/webp" }) => {
-      if (!user) {
-        setAuthPromptReason("signin");
-        setMediaError(null);
-        return;
-      }
       const dataUrl = override?.dataUrl ?? imageDataUrl;
       const mime = override?.mimeType ?? imageMimeType;
       if (!dataUrl) {
@@ -302,7 +291,7 @@ export function App() {
         void refreshAuthAndQuota();
       } catch (err) {
         if (err instanceof ExtensionApiError && err.code === "QUOTA_EXCEEDED") {
-          setAuthPromptReason("quota");
+          setAuthPromptReason(user ? "quota" : "signin");
           setMediaError(null);
         } else if (
           err instanceof ExtensionApiError &&
@@ -318,7 +307,7 @@ export function App() {
         setMediaStage(null);
       }
     },
-    [user, imageDataUrl, imageMimeType, imageTargetMode, focusNotes, refreshAuthAndQuota],
+    [imageDataUrl, imageMimeType, imageTargetMode, focusNotes, refreshAuthAndQuota, user],
   );
 
   const applyHandoff = React.useCallback(
@@ -538,11 +527,6 @@ export function App() {
   };
 
   const handleGenerate = async () => {
-    if (!user) {
-      setAuthPromptReason("signin");
-      setGenError(null);
-      return;
-    }
     if (!genInput.trim()) {
       setGenError("Describe what you want the AI to produce.");
       return;
@@ -578,7 +562,7 @@ export function App() {
         setAuthPromptReason("signin");
         setGenError(null);
       } else if (err instanceof ExtensionApiError && err.code === "QUOTA_EXCEEDED") {
-        setAuthPromptReason("quota");
+        setAuthPromptReason(user ? "quota" : "signin");
         setGenError(null);
       } else {
         setGenError(err instanceof Error ? err.message : "Generation failed.");
@@ -589,11 +573,6 @@ export function App() {
   };
 
   const handleFixPrompt = async () => {
-    if (!user) {
-      setAuthPromptReason("signin");
-      setFixError(null);
-      return;
-    }
     if (!fixOriginal.trim()) {
       setFixError("Paste a prompt or click 'Grab from Active Tab'.");
       return;
@@ -615,7 +594,7 @@ export function App() {
         setAuthPromptReason("signin");
         setFixError(null);
       } else if (err instanceof ExtensionApiError && err.code === "QUOTA_EXCEEDED") {
-        setAuthPromptReason("quota");
+        setAuthPromptReason(user ? "quota" : "signin");
         setFixError(null);
       } else {
         setFixError(err instanceof Error ? err.message : "Could not optimize prompt.");
