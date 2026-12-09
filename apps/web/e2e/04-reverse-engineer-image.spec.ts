@@ -18,7 +18,7 @@ test.describe("04 - Image Reverse Engineer Regression @smoke", () => {
     await cleanupUser(request, email);
   });
 
-  test("uploads a reference image, toggles target modality, renders 6-axis breakdown, and loads Composer", async ({
+  test("uploads a reference image, toggles target modality, renders 6-axis breakdown, and dispatches via Copy to", async ({
     page,
     request,
   }) => {
@@ -42,7 +42,46 @@ test.describe("04 - Image Reverse Engineer Regression @smoke", () => {
     await expect(page.getByText(/Style, Lighting & Camera/i)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/Reconstructed Prompt/i)).toBeVisible();
 
-    await page.getByRole("button", { name: /Edit in Prompt Generator/i }).click();
-    await expect(page).toHaveURL(/\/compile$/);
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __e2eCopied?: string[];
+        __e2eOpened?: string[];
+      };
+      w.__e2eCopied = [];
+      w.__e2eOpened = [];
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            w.__e2eCopied?.push(text);
+          },
+        },
+      });
+      window.open = ((url?: string | URL) => {
+        w.__e2eOpened?.push(String(url ?? ""));
+        return null;
+      }) as typeof window.open;
+    });
+
+    const copyToBtn = page.getByRole("button", { name: /Copy to/i });
+    await expect(copyToBtn).toBeVisible();
+    await copyToBtn.hover();
+    await expect(page.getByRole("menuitem", { name: "ChatGPT" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Gemini" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Claude" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Grok" })).toBeVisible();
+
+    await page.getByRole("menuitem", { name: "Grok" }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { __e2eOpened?: string[] }).__e2eOpened?.[0] ?? "",
+        ),
+      )
+      .toMatch(/^https:\/\/grok\.com\//);
+    const copiedPrompt = await page.evaluate(
+      () => (window as unknown as { __e2eCopied?: string[] }).__e2eCopied?.[0] ?? "",
+    );
+    expect(copiedPrompt.length).toBeGreaterThan(10);
   });
 });

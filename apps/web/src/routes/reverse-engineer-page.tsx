@@ -10,7 +10,6 @@ import { parsePublicVideoUrl } from "@open-prompt-os/core";
 import { Badge, Button, Tabs, Textarea, toast } from "@open-prompt-os/ui-web";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  ArrowRight,
   Bookmark,
   Check,
   ChevronDown,
@@ -28,8 +27,9 @@ import {
   Upload,
 } from "lucide-react";
 import * as React from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useLocation } from "react-router";
 import { AuthGate } from "../components/auth/auth-gate.js";
+import { CopyToDropdown } from "../components/output/copy-to-dropdown.js";
 import { SanitizedPromptRenderer } from "../components/output/output-card.js";
 import { SeoHead } from "../components/seo/seo-head.js";
 import { HOME_AEO_FAQS } from "../content/docs-catalog.js";
@@ -49,7 +49,6 @@ import {
 } from "../lib/video-prompt-export.js";
 import { extractShotThumbnails, parseTimecodeToSeconds } from "../lib/video-thumbnails.js";
 import { openAuthDialog } from "../state/auth-dialog-store.js";
-import { composerActions } from "../state/composer-store.js";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 const MAX_TRIM_START_FALLBACK = 3600;
@@ -149,7 +148,6 @@ export function ReverseEngineerPage({
   readonly dedicatedVideoRoute?: boolean;
 } = {}) {
   const location = useLocation();
-  const navigate = useNavigate();
   const qc = useQueryClient();
   const animateCard = useCardHoverAnimation();
   const { isAuthenticated } = useAuthSession();
@@ -1486,22 +1484,7 @@ export function ReverseEngineerPage({
                     <span>{sharePromptMutation.isPending ? "Sharing..." : "Share Link"}</span>
                   </Button>
 
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      composerActions.applyTemplateDraft(videoResult.suggestedDraft);
-                      toast({
-                        title: "Loaded into Composer",
-                        description: "Switched Composer to video mode.",
-                      });
-                      navigate("/compile");
-                    }}
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Edit in Prompt Generator</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Button>
+                  <CopyToDropdown prompt={activeExportPrompt} />
                 </div>
               </div>
             </>
@@ -1577,22 +1560,7 @@ export function ReverseEngineerPage({
                     <span>{sharePromptMutation.isPending ? "Sharing..." : "Share Link"}</span>
                   </Button>
 
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => {
-                      composerActions.applyTemplateDraft(imageResult.suggestedDraft);
-                      toast({
-                        title: "Loaded into Composer",
-                        description: `Switched Composer to ${imageResult.suggestedDraft.mode} mode.`,
-                      });
-                      navigate("/compile");
-                    }}
-                  >
-                    <Check className="w-3.5 h-3.5" />
-                    <span>Edit in Prompt Generator</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Button>
+                  <CopyToDropdown prompt={imageResult.reconstructedPrompt} />
                 </div>
               </div>
             </>

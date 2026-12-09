@@ -535,7 +535,8 @@ describe("Web Route Pages & AuthGate", () => {
   });
 
   describe("ReverseEngineerPage", () => {
-    it("validates missing upload, processes an image, and loads draft into Composer", async () => {
+    it("validates missing upload, processes an image, and dispatches via Copy to dropdown", async () => {
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
       act(() => {
         setAuthSessionForTest({
           id: "u_re_img",
@@ -567,16 +568,34 @@ describe("Web Route Pages & AuthGate", () => {
       });
       expect(screen.getAllByText(/High-detail editorial photography/i).length).toBeGreaterThan(0);
 
-      fireEvent.click(screen.getByRole("button", { name: /Edit in Prompt Generator/i }));
-      expect(screen.getByTestId("composer-dest")).toBeInTheDocument();
-      expect(composerActions.getState().activeMode).toBe("image");
-      expect(composerActions.getActiveDraft().rawInput).toContain(
-        "High-detail editorial photography",
-      );
-      expect(composerActions.getActiveDraft().rawInput).not.toContain("[Primary_Subject]");
+      const copyToBtn = screen.getByRole("button", { name: /Copy to/i });
+      const wrapper = copyToBtn.parentElement;
+      if (!wrapper) throw new Error("Expected Copy to dropdown wrapper");
+      fireEvent.mouseEnter(wrapper);
+      expect(screen.getAllByRole("menuitem").map((el) => el.textContent?.trim())).toEqual([
+        "ChatGPT",
+        "Gemini",
+        "Claude",
+        "Grok",
+      ]);
+
+      fireEvent.click(screen.getByRole("menuitem", { name: "Gemini" }));
+      await waitFor(() => {
+        expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
+          expect.stringContaining("High-detail editorial photography"),
+        );
+        expect(openSpy).toHaveBeenCalledWith(
+          "https://gemini.google.com/app",
+          "_blank",
+          "noopener,noreferrer",
+        );
+      });
+      const copiedPrompt = vi.mocked(navigator.clipboard.writeText).mock.calls[0]?.[0] ?? "";
+      expect(copiedPrompt).not.toContain("[Primary_Subject]");
     });
 
-    it("switches to Video mode, validates social URLs, analyzes a YouTube clip, and loads draft into Composer", async () => {
+    it("switches to Video mode, validates social URLs, analyzes a YouTube clip, and dispatches via Copy to dropdown", async () => {
+      const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
       act(() => {
         setAuthSessionForTest({
           id: "u_re_vid",
@@ -623,13 +642,28 @@ describe("Web Route Pages & AuthGate", () => {
       fireEvent.click(expandShot1);
       expect(screen.getByText(/Motion & Camera/i)).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole("button", { name: /Edit in Prompt Generator/i }));
-      expect(screen.getByTestId("composer-dest")).toBeInTheDocument();
-      expect(composerActions.getState().activeMode).toBe("video");
-      const rawDraft = composerActions.getActiveDraft().rawInput;
-      expect(rawDraft).toContain("Shot 1 (00:00");
-      expect(rawDraft).not.toContain("Role:");
-      expect(rawDraft).not.toContain("[Primary_Subject]");
+      const copyToBtn = screen.getByRole("button", { name: /Copy to/i });
+      const wrapper = copyToBtn.parentElement;
+      if (!wrapper) throw new Error("Expected Copy to dropdown wrapper");
+      fireEvent.mouseEnter(wrapper);
+      expect(screen.getAllByRole("menuitem").map((el) => el.textContent?.trim())).toEqual([
+        "ChatGPT",
+        "Gemini",
+        "Claude",
+        "Grok",
+      ]);
+
+      fireEvent.click(screen.getByRole("menuitem", { name: "ChatGPT" }));
+      await waitFor(() => {
+        expect(navigator.clipboard.writeText).toHaveBeenCalled();
+        expect(openSpy).toHaveBeenCalledTimes(1);
+      });
+      const copiedPrompt = vi.mocked(navigator.clipboard.writeText).mock.calls[0]?.[0] ?? "";
+      expect(copiedPrompt).toContain("Shot 1 (00:00");
+      expect(copiedPrompt).not.toContain("Role:");
+      expect(copiedPrompt).not.toContain("[Primary_Subject]");
+      const openedUrl = String(openSpy.mock.calls[0]?.[0] ?? "");
+      expect(openedUrl.startsWith("https://chatgpt.com/")).toBe(true);
     });
   });
 
