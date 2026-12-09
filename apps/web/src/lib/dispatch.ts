@@ -1,7 +1,7 @@
 import { toast } from "@open-prompt-os/ui-web";
 import { trackEvent } from "./telemetry.js";
 
-export type DispatchTarget = "chatgpt" | "claude" | "gemini" | "clipboard";
+export type DispatchTarget = "chatgpt" | "claude" | "gemini" | "grok" | "clipboard";
 
 export const MAX_DEEPLINK_URL_LENGTH = 1800;
 
@@ -16,7 +16,15 @@ const TARGET_LABELS: Record<DispatchTarget, string> = {
   chatgpt: "ChatGPT",
   claude: "Claude",
   gemini: "Gemini",
+  grok: "Grok",
   clipboard: "Clipboard",
+};
+
+const TARGET_BASE_URLS: Record<Exclude<DispatchTarget, "clipboard">, string> = {
+  chatgpt: "https://chatgpt.com/",
+  claude: "https://claude.ai/new",
+  gemini: "https://gemini.google.com/app",
+  grok: "https://grok.com/",
 };
 
 export function buildDispatchUrl(
@@ -30,7 +38,9 @@ export function buildDispatchUrl(
     case "claude":
       return `https://claude.ai/new?q=${encoded}`;
     case "gemini":
-      return `https://gemini.google.com/app?q=${encoded}`;
+      return "https://gemini.google.com/app";
+    case "grok":
+      return `https://grok.com/?q=${encoded}`;
   }
 }
 
@@ -75,34 +85,34 @@ export async function dispatchPrompt(
     return { target, method: "clipboard", success: copied };
   }
 
+  // Copy to clipboard before opening a new tab so focus remains available for clipboard write.
+  const copied = await copyTextToClipboard(trimmed);
   const deepLinkUrl = buildDispatchUrl(target, trimmed);
+  const baseOrigin = TARGET_BASE_URLS[target];
+  const supportsDeepLink = target !== "gemini";
 
-  // Enforce practical URL-length limits; fall back to clipboard copy when too long
-  if (deepLinkUrl.length > MAX_DEEPLINK_URL_LENGTH) {
-    const copied = await copyTextToClipboard(trimmed);
+  // Open the base URL directly when deep-linking is unsupported (e.g. Gemini) or too long
+  if (!supportsDeepLink || deepLinkUrl.length > MAX_DEEPLINK_URL_LENGTH) {
     if (typeof window !== "undefined") {
-      const baseOrigin =
-        target === "chatgpt"
-          ? "https://chatgpt.com/"
-          : target === "claude"
-            ? "https://claude.ai/new"
-            : "https://gemini.google.com/app";
       window.open(baseOrigin, "_blank", "noopener,noreferrer");
     }
+    const targetLabel = TARGET_LABELS[target];
     toast({
-      title: copied
-        ? `Copied & opened ${TARGET_LABELS[target]}`
-        : `Opened ${TARGET_LABELS[target]}`,
-      description: copied
-        ? "Prompt exceeded safe URL length, so we copied it to your clipboard for pasting."
-        : "Prompt exceeded safe URL length. Copy it from the output card.",
+      title: copied ? `Copied & opened ${targetLabel}` : `Opened ${targetLabel}`,
+      description: !supportsDeepLink
+        ? copied
+          ? `Prompt copied to your clipboard — paste it into ${targetLabel}.`
+          : `Copy the prompt from the output card and paste it into ${targetLabel}.`
+        : copied
+          ? "Prompt exceeded safe URL length, so we copied it to your clipboard for pasting."
+          : "Prompt exceeded safe URL length. Copy it from the output card.",
     });
     trackEvent("dispatch_succeeded", { target, method: "clipboard_fallback" });
     return {
       target,
       method: "clipboard_fallback",
       success: true,
-      url: deepLinkUrl,
+      url: baseOrigin,
     };
   }
 
@@ -111,8 +121,12 @@ export async function dispatchPrompt(
   }
 
   toast({
-    title: `Opened in ${TARGET_LABELS[target]}`,
-    description: "Dispatched structured prompt via secure deep link.",
+    title: copied
+      ? `Copied & opened ${TARGET_LABELS[target]}`
+      : `Opened in ${TARGET_LABELS[target]}`,
+    description: copied
+      ? "Prompt copied to your clipboard and dispatched via deep link."
+      : "Dispatched structured prompt via secure deep link.",
   });
   trackEvent("dispatch_succeeded", { target, method: "deeplink" });
 

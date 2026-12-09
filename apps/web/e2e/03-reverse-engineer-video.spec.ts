@@ -18,7 +18,7 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
     await cleanupUser(request, email);
   });
 
-  test("keeps header switcher stable across Image/Video, validates links, analyzes video, and hands off to Composer", async ({
+  test("keeps header switcher stable across Image/Video, validates links, analyzes video, and dispatches via Copy to", async ({
     page,
     request,
   }) => {
@@ -70,9 +70,47 @@ test.describe("03 - Video Reverse Engineer (UI Stability, YouTube & MP4 Upload) 
     await uploadPromise;
     await expect(page.getByText(/uploaded studio video clip/i)).toBeVisible({ timeout: 10_000 });
 
-    // 5. Accept into Composer loads video mode with master prompt
-    await page.getByRole("button", { name: /Edit in Prompt Generator/i }).click();
-    await expect(page).toHaveURL(/\/compile$/);
-    await expect(page.getByRole("textbox").first()).toHaveValue(/Shot 1 \(00:00/);
+    // 5. Copy to dropdown reveals ChatGPT, Gemini, Claude, and Grok on hover, copies prompt, and opens app
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __e2eCopied?: string[];
+        __e2eOpened?: string[];
+      };
+      w.__e2eCopied = [];
+      w.__e2eOpened = [];
+      Object.defineProperty(navigator, "clipboard", {
+        configurable: true,
+        value: {
+          writeText: async (text: string) => {
+            w.__e2eCopied?.push(text);
+          },
+        },
+      });
+      window.open = ((url?: string | URL) => {
+        w.__e2eOpened?.push(String(url ?? ""));
+        return null;
+      }) as typeof window.open;
+    });
+
+    const copyToBtn = page.getByRole("button", { name: /Copy to/i });
+    await expect(copyToBtn).toBeVisible();
+    await copyToBtn.hover();
+    await expect(page.getByRole("menuitem", { name: "ChatGPT" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Gemini" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Claude" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Grok" })).toBeVisible();
+
+    await page.getByRole("menuitem", { name: "Gemini" }).click();
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => (window as unknown as { __e2eOpened?: string[] }).__e2eOpened?.[0] ?? "",
+        ),
+      )
+      .toBe("https://gemini.google.com/app");
+    const copiedPrompt = await page.evaluate(
+      () => (window as unknown as { __e2eCopied?: string[] }).__e2eCopied?.[0] ?? "",
+    );
+    expect(copiedPrompt).toContain("Shot 1 (00:00");
   });
 });
